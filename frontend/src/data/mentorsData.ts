@@ -51,7 +51,7 @@ export const MENTORS_DATA: Mentor[] = [
   experience: '8+ Years',
   price30: 499,
   price60: 699,
-  avatar: '/riddhi-mistry.jpg',
+  avatar: '/image.png',
 
   desc: 'With 8+ years of experience in the study abroad industry, Riddhi Mistry helps students choose the right courses and universities and make informed decisions.',
 
