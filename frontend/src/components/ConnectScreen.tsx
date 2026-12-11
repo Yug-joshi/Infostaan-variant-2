@@ -132,7 +132,7 @@ export const ConnectScreen: React.FC<ConnectScreenProps> = ({ onNavigate }) => {
 
                   <div className="flex items-center font-extrabold text-slate-900 dark:text-[#F4F7FB] text-lg">
                     <IndianRupee className="w-4 h-4" />
-                    <span>{mentor.price}</span>
+                    <span>{mentor.price30}</span>
                   </div>
                 </div>
 

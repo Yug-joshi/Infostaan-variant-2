@@ -3,31 +3,15 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Briefcase,
-  Clock,
-  IndianRupee,
   ShieldCheck,
   CheckCircle2,
-  Calendar,
-  Video,
-  Star,
-  Sparkles,
-  Check,
 } from 'lucide-react';
 import { MENTORS_DATA, Mentor } from '../data/mentorsData';
+import { MentorBookingCard } from './MentorBookingCard';
 
 interface MentorDetailScreenProps {
   onNavigate: (path: string) => void;
 }
-
-const getSlotParts = (slot: string) => {
-  const match = slot.match(/^(Weekdays|Weekends)\s+(\d{1,2}:\d{2}\s*[AP]M)\s+-\s+(.+)$/);
-
-  if (!match) {
-    return { schedule: slot, timing: null, duration: null };
-  }
-
-  return { schedule: match[1], timing: match[2], duration: match[3] };
-};
 
 export const MentorDetailScreen: React.FC<MentorDetailScreenProps> = ({ onNavigate }) => {
   const { id } = useParams<{ id: string }>();
@@ -36,20 +20,17 @@ export const MentorDetailScreen: React.FC<MentorDetailScreenProps> = ({ onNaviga
   const mentor: Mentor =
     MENTORS_DATA.find((m) => m.id === id) || MENTORS_DATA[0];
 
-  const [selectedSlot, setSelectedSlot] = useState<string>(mentor.availableSlots[0]);
-  const [isBooked, setIsBooked] = useState(false);
+  const [bookedSlot, setBookedSlot] = useState<string>('');
   const [showToast, setShowToast] = useState(false);
-  const selectedDuration = selectedSlot.match(/(\d+)\s*min/i)?.[1] ?? '30';
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (mentor.availableSlots.length > 0) {
-      setSelectedSlot(mentor.availableSlots[0]);
-    }
+    setShowToast(false);
+    setBookedSlot('');
   }, [id, mentor]);
 
-  const handleBooking = () => {
-    setIsBooked(true);
+  const handleBooking = (slot: string) => {
+    setBookedSlot(slot);
     setShowToast(true);
     setTimeout(() => {
       setShowToast(false);
@@ -65,7 +46,7 @@ export const MentorDetailScreen: React.FC<MentorDetailScreenProps> = ({ onNaviga
           <div>
             <p className="text-sm font-bold">Session Confirmed!</p>
             <p className="text-xs text-slate-300">
-              One on One session booked with {mentor.name} ({selectedSlot}).
+              One on One session booked with {mentor.name} ({bookedSlot}).
             </p>
           </div>
         </div>
@@ -155,95 +136,9 @@ export const MentorDetailScreen: React.FC<MentorDetailScreenProps> = ({ onNaviga
             </div>
           </div>
 
-          {/* Right 1 Col: Booking Card */}
+          {/* Right 1 Col: Universal Booking Card */}
           <div className="space-y-6">
-            <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#0D1828] border border-slate-200 dark:border-white/10 shadow-lg sticky top-24 space-y-6">
-              <div className="border-b border-slate-100 dark:border-white/10 pb-5">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                  Session Fee
-                </span>
-                <div className="flex items-baseline gap-1 mt-1">
-                  <span className="text-3xl font-black text-slate-900 dark:text-[#F4F7FB]">
-                    ₹{mentor.price}
-                  </span>
-                  <span className="text-xs font-semibold text-slate-500">
-                    / {selectedDuration} min 1:1 session
-                  </span>
-                </div>
-              </div>
-
-              {/* Slot Selector */}
-              <div>
-                <h3 className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-[#007DCC]" />
-                  <span>Select Time Slot</span>
-                </h3>
-
-                <div className="grid grid-cols-2 gap-2">
-                  {mentor.availableSlots.map((slot) => (
-                    <button
-                      key={slot}
-                      type="button"
-                      onClick={() => setSelectedSlot(slot)}
-                      className={`p-3 rounded-xl text-xs font-bold transition-all text-center ${
-                        selectedSlot === slot
-                          ? 'bg-[#007DCC] text-white shadow-xs'
-                          : 'bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-[#A9B8CA] hover:bg-slate-200 dark:hover:bg-white/10'
-                      }`}
-                    >
-                      {(() => {
-                        const { schedule, timing, duration } = getSlotParts(slot);
-                        return timing ? (
-                          <span className="flex flex-col gap-0.5">
-                            <span className="text-[10px] opacity-75">{schedule}</span>
-                            <span className={`text-xs font-extrabold ${
-                              selectedSlot === slot
-                                ? 'text-amber-100'
-                                : 'text-amber-600 dark:text-amber-300'
-                            }`}>
-                              {timing} - {duration}
-                            </span>
-                          </span>
-                        ) : (
-                          slot
-                        );
-                      })()}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Session Inclusions */}
-              <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-white/10 text-xs text-slate-500 dark:text-[#71839A]">
-                <div className="flex items-center gap-2">
-                  <Video className="w-4 h-4 text-[#007DCC]" />
-                  <span>Private Google Meet Call</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-emerald-500" />
-                  <span>Actionable Follow-up Summary</span>
-                </div>
-              </div>
-
-              {/* CTA Button */}
-              {isBooked ? (
-                <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-center space-y-2">
-                  <div className="flex items-center justify-center gap-2 font-bold text-sm">
-                    <Check className="w-4 h-4 text-emerald-600" />
-                    <span>Session Booked!</span>
-                  </div>
-                  <p className="text-xs">Meet link sent to your email for {selectedSlot}.</p>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleBooking}
-                  className="w-full py-4 rounded-2xl bg-[#007DCC] hover:bg-[#006cb0] text-white font-extrabold text-sm transition-all shadow-md active:scale-95 text-center"
-                >
-                  Book One on One Session
-                </button>
-              )}
-            </div>
+            <MentorBookingCard mentor={mentor} onBookSession={handleBooking} />
           </div>
         </div>
       </div>

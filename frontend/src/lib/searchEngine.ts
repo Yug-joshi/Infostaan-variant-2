@@ -381,7 +381,7 @@ export function searchInfostaan(
         badgeSub: mentor.area,
         title: mentor.name,
         subtitle: `${mentor.role} • ${mentor.company}`,
-        meta: [mentor.experience, `₹${mentor.price} per session`],
+        meta: [mentor.experience, `₹${mentor.price30} – ₹${mentor.price60} per session`],
         whyRelevant: mentor.desc,
         tagColor: 'secondary',
         actionLabel: 'View Profile',

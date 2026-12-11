@@ -5,7 +5,8 @@ export interface Mentor {
   area: string;
   company: string;
   experience: string;
-  price: number;
+  price30: number;
+  price60: number;
   avatar: string;
   desc: string;
   about: string;
