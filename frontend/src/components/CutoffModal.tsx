@@ -1,25 +1,37 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { X, Search, ArrowRight, ArrowLeft, Activity, SlidersHorizontal, GraduationCap, CheckCircle2, MapPin, Building2, BookOpen } from 'lucide-react';
+import { X, Search, ArrowRight, ArrowLeft, Activity, SlidersHorizontal, GraduationCap, CheckCircle2, MapPin, Building2, BookOpen, Cpu } from 'lucide-react';
 import { FYJC_CUTOFFS } from '../data/fyjcCutoffs';
 import { PercentageScale } from './PercentageScale';
 import { getCategoryAccent } from '../lib/categoryAccents';
 import { useTheme } from '../context/ThemeContext';
-import { getCollegeRegion } from '../lib/categoryFilters';
+import { getCollegeRegion, parseMultiValue } from '../lib/categoryFilters';
 import { getCollegeGroupingKey } from '../lib/collegeData';
+import {
+  ENGINEERING_MODAL_REGIONS,
+  ENGINEERING_BRANCH_GROUPS,
+  ENGINEERING_PERCENTILE_RANGES,
+} from '../lib/engineeringCutoffs';
 
 interface CutoffModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectCollege: (id: string) => void;
-  onApplyFilters?: (filters: { educationLevel: string; selectedRangeId: string | null; percentageExact: string; stream: string; region: string; searchQuery: string }) => void;
-  onViewAll?: () => void;
+  onApplyFilters?: (filters: {
+    educationLevel: string;
+    selectedRangeId: string | null;
+    percentageExact: string;
+    stream: string;
+    branch?: string;
+    region: string;
+    searchQuery: string;
+  }) => void;
+  onViewAll?: (educationLevel: string) => void;
 }
 
 // Education levels supported by the current dataset
 const EDUCATION_LEVELS = [
   { id: 'fyjc', label: 'FYJC / 11th', hasData: true, desc: 'First Year Junior College (11th admission) cutoffs across Mumbai' },
-
-  { id: 'jee', label: 'JEE Main / Engineering', hasData: false, desc: 'Engineering degree admission cutoffs (Data Coming Soon)' },
+  { id: 'engineering', label: 'Engineering', hasData: true, desc: 'B.E. / B.Tech CAP Round 1–4 cutoffs across Mumbai & Maharashtra' },
   { id: 'law3', label: 'Law 3-Year (MH CET)', hasData: false, desc: 'LLB 3-Year degree cutoffs (Data Coming Soon)' },
   { id: 'law5', label: 'Law 5-Year (MH CET)', hasData: false, desc: 'Integrated LLB 5-Year cutoffs (Data Coming Soon)' },
 ];
@@ -56,6 +68,7 @@ interface Filters {
   searchQuery: string;
   educationLevel: string;
   stream: string;
+  branch: string;
   region: string;
   selectedRangeId: string | null;
   percentageExact: string;
@@ -65,6 +78,7 @@ const DEFAULT_FILTERS: Filters = {
   searchQuery: '',
   educationLevel: 'fyjc',
   stream: 'All Streams',
+  branch: 'All Branches',
   region: 'All Mumbai',
   selectedRangeId: '75-85',
   percentageExact: '85',
@@ -111,11 +125,57 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
     setPending((prev) => ({ ...prev, [key]: value }));
   };
 
+  const isEngineering = pending.educationLevel === 'engineering';
+
+  const handleSelectEducationLevel = (levelId: string) => {
+    if (levelId === 'engineering') {
+      setPending((prev) => ({
+        ...prev,
+        educationLevel: 'engineering',
+        region: prev.educationLevel === 'engineering' ? prev.region : 'All Mumbai (MMR)',
+        branch: prev.educationLevel === 'engineering' ? prev.branch : 'All Branches',
+        selectedRangeId: prev.educationLevel === 'engineering' ? prev.selectedRangeId : 'all',
+        percentageExact: prev.educationLevel === 'engineering' ? prev.percentageExact : '',
+      }));
+    } else {
+      setPending((prev) => ({
+        ...prev,
+        educationLevel: levelId,
+        region: prev.educationLevel === 'engineering' ? 'All Mumbai' : prev.region,
+        stream: prev.stream || 'All Streams',
+        selectedRangeId: prev.educationLevel === 'engineering' ? '75-85' : prev.selectedRangeId,
+        percentageExact: prev.educationLevel === 'engineering' ? '85' : prev.percentageExact,
+      }));
+    }
+  };
+
+  const handleSelectEngineeringRegion = (opt: string) => {
+    if (opt === 'All Maharashtra' || opt === 'All Mumbai (MMR)') {
+      setPendingField('region', opt);
+      return;
+    }
+    const current = parseMultiValue(pending.region).filter(
+      (r) => r !== 'All Maharashtra' && r !== 'All Mumbai (MMR)' && r !== 'All Mumbai'
+    );
+    if (current.includes(opt)) {
+      const remaining = current.filter((r) => r !== opt);
+      setPendingField('region', remaining.length > 0 ? remaining.join(', ') : 'All Mumbai (MMR)');
+    } else if (current.length < 3) {
+      setPendingField('region', [...current, opt].join(', '));
+    } else {
+      setPendingField('region', [...current.slice(1), opt].join(', '));
+    }
+  };
+
   const dialValue = parseFloat(pending.percentageExact) || 85;
 
   const handleApply = () => {
     if (onApplyFilters) {
-      onApplyFilters(pending);
+      onApplyFilters(
+        isEngineering && pending.selectedRangeId === 'all'
+          ? { ...pending, selectedRangeId: null, percentageExact: '' }
+          : pending
+      );
     } else {
       setApplied({ ...pending });
       setStep(5);
@@ -213,11 +273,17 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
                 {step === 1
                   ? 'Step 1 of 4: Select Education Level'
                   : step === 2
-                  ? 'Step 2 of 4: Select Stream'
+                  ? isEngineering
+                    ? 'Step 2 of 4: Select Region'
+                    : 'Step 2 of 4: Select Stream'
                   : step === 3
-                  ? 'Step 3 of 4: Cutoff Percentage Range'
+                  ? isEngineering
+                    ? 'Step 3 of 4: Select Engineering Branch'
+                    : 'Step 3 of 4: Cutoff Percentage Range'
                   : step === 4
-                  ? 'Step 4 of 4: Mumbai Region Filter'
+                  ? isEngineering
+                    ? 'Step 4 of 4: Percentile Range'
+                    : 'Step 4 of 4: Mumbai Region Filter'
                   : `Eligible Colleges (${filteredColleges.length})`}
               </p>
             </div>
@@ -249,7 +315,7 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
                 {EDUCATION_LEVELS.map((level) => (
                   <button
                     key={level.id}
-                    onClick={() => setPendingField('educationLevel', level.id)}
+                    onClick={() => handleSelectEducationLevel(level.id)}
                     className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
                       pending.educationLevel === level.id
                         ? 'text-slate-900 dark:text-[#F4F7FB]'
@@ -286,8 +352,75 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
             </div>
           )}
 
-          {/* STEP 2: Stream Selection */}
-          {step === 2 && (
+          {/* STEP 2: Engineering Region OR FYJC Stream Selection */}
+          {step === 2 && isEngineering && (
+            <div className="max-w-2xl mx-auto space-y-6">
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <h3 className="text-2xl font-bold text-slate-900 dark:text-[#F4F7FB]">
+                    Select Region
+                  </h3>
+                  {(() => {
+                    const selectedRegs = parseMultiValue(pending.region).filter(
+                      (r) => r !== 'All Maharashtra' && r !== 'All Mumbai (MMR)' && r !== 'All Mumbai'
+                    );
+                    return (
+                      <span className="text-xs font-semibold text-[#007DCC] dark:text-[#86cfff]">
+                        {selectedRegs.length > 0 ? `${selectedRegs.length}/3 selected` : 'Select up to 3 zones'}
+                      </span>
+                    );
+                  })()}
+                </div>
+                <p className="text-sm text-slate-500 dark:text-[#71839A]">
+                  Choose All Maharashtra, All Mumbai (MMR), or up to 3 target regional zones in Mumbai.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {ENGINEERING_MODAL_REGIONS.map((opt) => {
+                  const selectedRegs = parseMultiValue(pending.region).filter(
+                    (r) => r !== 'All Maharashtra' && r !== 'All Mumbai (MMR)' && r !== 'All Mumbai'
+                  );
+                  const isSelected =
+                    opt === 'All Maharashtra' || opt === 'All Mumbai (MMR)'
+                      ? pending.region === opt
+                      : selectedRegs.includes(opt);
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => handleSelectEngineeringRegion(opt)}
+                      className={`p-4 rounded-2xl border text-left font-bold text-sm transition-all flex items-center justify-between cursor-pointer ${
+                        isSelected
+                          ? 'text-slate-900 dark:text-[#F4F7FB]'
+                          : 'bg-white/60 dark:bg-[#162232] border-slate-200 dark:border-white/10 text-slate-700 dark:text-[#C5D3E3] hover:border-slate-300 dark:hover:border-white/20 hover:bg-slate-50 dark:hover:bg-[#1c2b3f]'
+                      }`}
+                      style={
+                        isSelected
+                          ? {
+                              background: isDark ? accent.bgDark : accent.bgLight,
+                              borderColor: isDark ? accent.colorHover : accent.ring,
+                              boxShadow: `0 0 0 1.5px ${isDark ? accent.colorHover : accent.ring}`,
+                              color: isDark ? accent.chipTextDark : accent.selectedText,
+                            }
+                          : undefined
+                      }
+                    >
+                      <span>{opt}</span>
+                      {isSelected && (
+                        <CheckCircle2
+                          className="w-4 h-4 shrink-0 ml-2"
+                          style={{ color: isDark ? accent.colorHover : accent.color }}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {step === 2 && !isEngineering && (
             <div className="max-w-2xl mx-auto space-y-6">
               <div>
                 <h3 className="text-2xl font-bold text-slate-900 dark:text-[#F4F7FB] mb-2">
@@ -341,8 +474,74 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
             </div>
           )}
 
-          {/* STEP 3: Percentage Range Filter */}
-          {step === 3 && (
+          {/* STEP 3: Engineering Branch OR FYJC Percentage Range */}
+          {step === 3 && isEngineering && (
+            <div className="max-w-2xl mx-auto space-y-6">
+              <div>
+                <h3 className="text-2xl font-bold text-slate-900 dark:text-[#F4F7FB] mb-2">
+                  Engineering Branch
+                </h3>
+                <p className="text-sm text-slate-500 dark:text-[#71839A]">
+                  Filter engineering cutoffs by your preferred degree branch or specialization.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {ENGINEERING_BRANCH_GROUPS.map((b) => (
+                  <button
+                    key={b}
+                    type="button"
+                    onClick={() => setPendingField('branch', b)}
+                    className={`p-4 rounded-2xl border text-left font-bold text-sm transition-all flex items-center justify-between cursor-pointer ${
+                      pending.branch === b
+                        ? 'text-slate-900 dark:text-[#F4F7FB]'
+                        : 'bg-white/60 dark:bg-[#162232] border-slate-200 dark:border-white/10 text-slate-700 dark:text-[#C5D3E3] hover:border-slate-300 dark:hover:border-white/20 hover:bg-slate-50 dark:hover:bg-[#1c2b3f]'
+                    }`}
+                    style={
+                      pending.branch === b
+                        ? {
+                            background: isDark ? accent.bgDark : accent.bgLight,
+                            borderColor: isDark ? accent.colorHover : accent.ring,
+                            boxShadow: `0 0 0 1.5px ${isDark ? accent.colorHover : accent.ring}`,
+                          }
+                        : undefined
+                    }
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                        style={{
+                          background:
+                            pending.branch === b
+                              ? isDark
+                                ? accent.colorHover
+                                : accent.color
+                              : isDark
+                              ? 'rgba(255,255,255,0.06)'
+                              : 'rgba(0,0,0,0.04)',
+                          color: pending.branch === b ? '#ffffff' : isDark ? '#C5D3E3' : '#475569',
+                        }}
+                      >
+                        <Cpu className="w-4 h-4" />
+                      </div>
+                      <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-[#F4F7FB] truncate">
+                        {b}
+                      </span>
+                    </div>
+
+                    {pending.branch === b && (
+                      <CheckCircle2
+                        className="w-5 h-5 shrink-0"
+                        style={{ color: isDark ? accent.colorHover : accent.color }}
+                      />
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === 3 && !isEngineering && (
             <div className="max-w-xl mx-auto space-y-4 text-center">
               <div>
                 <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#F4F7FB] mb-1">
@@ -426,8 +625,93 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
             </div>
           )}
 
-          {/* STEP 4: Mumbai Region */}
-          {step === 4 && (
+          {/* STEP 4: Engineering Percentile Range OR FYJC Mumbai Region */}
+          {step === 4 && isEngineering && (
+            <div className="max-w-xl mx-auto space-y-4 text-center">
+              <div>
+                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#F4F7FB] mb-1">
+                  Select Percentile Range
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-[#71839A]">
+                  Pick a percentile bracket or enter your score — CAP Round &amp; Category can be refined in the sidebar.
+                </p>
+              </div>
+
+              <div>
+                <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-[#A9B8CA] mb-2 text-left">
+                  Quick select:
+                </h4>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {ENGINEERING_PERCENTILE_RANGES.map((r) => (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => {
+                        setPendingField('selectedRangeId', r.id);
+                        setPendingField('percentageExact', r.id === 'all' ? '' : String(r.max));
+                      }}
+                      className={`py-2 px-2 rounded-xl border text-xs font-bold transition-all text-center cursor-pointer ${
+                        pending.selectedRangeId === r.id
+                          ? ''
+                          : 'bg-white/60 dark:bg-[#162232] border-slate-200 dark:border-white/10 text-slate-700 dark:text-[#C5D3E3] hover:border-slate-300 dark:hover:border-white/20 hover:bg-slate-50 dark:hover:bg-[#1c2b3f]'
+                      }`}
+                      style={
+                        pending.selectedRangeId === r.id
+                          ? {
+                              background: isDark ? accent.bgDark : accent.bgLight,
+                              borderColor: isDark ? accent.colorHover : accent.ring,
+                              boxShadow: `0 0 0 1.5px ${isDark ? accent.colorHover : accent.ring}`,
+                              color: isDark ? accent.chipTextDark : accent.selectedText,
+                            }
+                          : undefined
+                      }
+                    >
+                      {r.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 dark:border-white/5">
+                <PercentageScale
+                  min={1}
+                  value={dialValue}
+                  onChange={(val) => {
+                    setPendingField('percentageExact', String(val));
+                    const matched = ENGINEERING_PERCENTILE_RANGES.find(
+                      (r) => r.id !== 'all' && val >= r.min && val <= r.max
+                    );
+                    setPendingField('selectedRangeId', matched ? matched.id : null);
+                  }}
+                />
+
+                <div className="flex items-center justify-center gap-2 mt-2 pt-2 border-t border-slate-100 dark:border-white/5">
+                  <span className="text-xs font-bold text-slate-500 dark:text-[#A9B8CA]">
+                    Or enter your percentile:
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="number"
+                      min="0.01"
+                      max="100"
+                      step="0.01"
+                      placeholder="e.g. 92.5"
+                      value={pending.percentageExact}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setPendingField('percentageExact', raw);
+                        setPendingField('selectedRangeId', raw.trim() ? null : 'all');
+                      }}
+                      className="w-24 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#162232] border border-slate-300 dark:border-white/10 font-bold text-sm text-center text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus:border-[#0B9EC4]"
+                    />
+                    <span className="font-bold text-sm text-slate-500">%ile</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {step === 4 && !isEngineering && (
             <div className="max-w-2xl mx-auto space-y-6">
               <div>
                 <h3 className="text-2xl font-bold text-slate-900 dark:text-[#F4F7FB] mb-2">
@@ -616,10 +900,10 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
             {onViewAll && step < 5 && (
               <button
                 type="button"
-                onClick={onViewAll}
+                onClick={() => onViewAll(pending.educationLevel)}
                 className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-white/70 dark:bg-[#162232] text-slate-700 dark:text-[#C5D3E3] border border-slate-200 dark:border-white/10 hover:bg-white dark:hover:bg-[#1c2b3f] text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
               >
-                <span className="hidden sm:inline">View All Cutoffs</span>
+                <span className="hidden sm:inline">{isEngineering ? 'View All Engineering' : 'View All Cutoffs'}</span>
                 <span className="sm:hidden">View All</span>
               </button>
             )}
@@ -630,7 +914,7 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
                 className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-white text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer whitespace-nowrap"
                 style={{ background: accent.ctaBg }}
               >
-                <span className="hidden sm:inline">Next: Stream</span>
+                <span className="hidden sm:inline">{isEngineering ? 'Next: Region' : 'Next: Stream'}</span>
                 <span className="sm:hidden">Next</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
@@ -642,7 +926,7 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
                 className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-white text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer whitespace-nowrap"
                 style={{ background: accent.ctaBg }}
               >
-                <span className="hidden sm:inline">Next: Percentage Range</span>
+                <span className="hidden sm:inline">{isEngineering ? 'Next: Branch' : 'Next: Percentage Range'}</span>
                 <span className="sm:hidden">Next</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
@@ -654,7 +938,7 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
                 className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-white text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer whitespace-nowrap"
                 style={{ background: accent.ctaBg }}
               >
-                <span className="hidden sm:inline">Next: Mumbai Region</span>
+                <span className="hidden sm:inline">{isEngineering ? 'Next: Percentile Range' : 'Next: Mumbai Region'}</span>
                 <span className="sm:hidden">Next</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
@@ -666,8 +950,8 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
                 className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-white text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer whitespace-nowrap"
                 style={{ background: accent.ctaBg }}
               >
-                <span className="hidden sm:inline">Apply Filters &amp; View</span>
-                <span className="sm:hidden">Apply</span>
+                <span className="hidden sm:inline">{isEngineering ? 'Find Colleges' : 'Apply Filters & View'}</span>
+                <span className="sm:hidden">{isEngineering ? 'Find Colleges' : 'Apply'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             )}

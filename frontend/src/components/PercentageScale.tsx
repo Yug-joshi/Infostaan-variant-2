@@ -1,18 +1,19 @@
 ﻿import React, { useRef, useCallback, useMemo } from 'react';
 
 interface PercentageScaleProps {
-  value: number; // 35 to 100
+  value: number; // min to 100
   onChange: (value: number) => void;
+  min?: number;
   className?: string;
 }
 
-const MIN_PERCENTAGE = 35;
+const DEFAULT_MIN_PERCENTAGE = 35;
 const MAX_PERCENTAGE = 100;
 
 /**
  * PercentageScale — Educational Ruler Selector
  *
- * Interactive horizontal percentage scale from 35–100%.
+ * Interactive horizontal percentage scale from min–100% (default 35–100%).
  *
  * Supports:
  * - Click / tap
@@ -23,8 +24,10 @@ const MAX_PERCENTAGE = 100;
 export const PercentageScale: React.FC<PercentageScaleProps> = ({
   value,
   onChange,
+  min = DEFAULT_MIN_PERCENTAGE,
   className = '',
 }) => {
+  const minPercentage = Math.max(0, Math.min(99, min));
   const rulerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const animationFrame = useRef<number | null>(null);
@@ -35,7 +38,7 @@ export const PercentageScale: React.FC<PercentageScaleProps> = ({
   const clamped = Math.min(
     MAX_PERCENTAGE,
     Math.max(
-      MIN_PERCENTAGE,
+      minPercentage,
       isNaN(value) ? 85 : Math.round(value)
     )
   );
@@ -43,13 +46,10 @@ export const PercentageScale: React.FC<PercentageScaleProps> = ({
   /*
    * Convert the actual percentage into a 0–100% visual
    * position on the ruler.
-   *
-   * 35% = left edge
-   * 100% = right edge
    */
   const fraction =
-    (clamped - MIN_PERCENTAGE) /
-    (MAX_PERCENTAGE - MIN_PERCENTAGE);
+    (clamped - minPercentage) /
+    (MAX_PERCENTAGE - minPercentage);
 
   /* Pointer helpers */
   const valueFromClientX = useCallback(
@@ -62,16 +62,16 @@ export const PercentageScale: React.FC<PercentageScaleProps> = ({
         (clientX - rect.left) / rect.width;
 
       const raw =
-        MIN_PERCENTAGE +
+        minPercentage +
         rulerFraction *
-        (MAX_PERCENTAGE - MIN_PERCENTAGE);
+        (MAX_PERCENTAGE - minPercentage);
 
       return Math.min(
         MAX_PERCENTAGE,
-        Math.max(MIN_PERCENTAGE, Math.round(raw))
+        Math.max(minPercentage, Math.round(raw))
       );
     },
-    [clamped],
+    [clamped, minPercentage],
   );
 
   /* Pointer down */
@@ -145,11 +145,11 @@ export const PercentageScale: React.FC<PercentageScaleProps> = ({
         e.key === 'ArrowDown'
       ) {
         next = Math.max(
-          MIN_PERCENTAGE,
+          minPercentage,
           clamped - 1
         );
       } else if (e.key === 'Home') {
-        next = MIN_PERCENTAGE;
+        next = minPercentage;
       } else if (e.key === 'End') {
         next = MAX_PERCENTAGE;
       } else {
@@ -159,14 +159,11 @@ export const PercentageScale: React.FC<PercentageScaleProps> = ({
       e.preventDefault();
       onChange(next);
     },
-    [clamped, onChange],
+    [clamped, minPercentage, onChange],
   );
 
   /*
    * Tick data.
-   *
-   * The ruler now represents 35–100,
-   * so ticks are generated only inside that range.
    */
   const ticks = useMemo(() => {
     const result: {
@@ -174,15 +171,16 @@ export const PercentageScale: React.FC<PercentageScaleProps> = ({
       kind: 'major' | 'mid' | 'minor';
     }[] = [];
 
+    const start = Math.ceil(minPercentage);
     for (
-      let i = MIN_PERCENTAGE;
+      let i = start;
       i <= MAX_PERCENTAGE;
       i++
     ) {
       let kind: 'major' | 'mid' | 'minor' = 'minor';
 
       if (
-        i === MIN_PERCENTAGE ||
+        i === start ||
         i % 10 === 0
       ) {
         kind = 'major';
@@ -197,22 +195,23 @@ export const PercentageScale: React.FC<PercentageScaleProps> = ({
     }
 
     return result;
-  }, []);
+  }, [minPercentage]);
+
+  const majorLabels = useMemo(() => {
+    if (minPercentage >= 35) {
+      return [35, 40, 50, 60, 70, 80, 90, 100];
+    }
+    const start = Math.ceil(minPercentage);
+    return [start, 20, 40, 60, 80, 100].filter((n) => n >= start && n <= 100);
+  }, [minPercentage]);
 
   /*
    * Convert actual percentage into ruler position.
-   *
-   * Example:
-   * 35  → 0%
-   * 40  → 7.69%
-   * 50  → 23.07%
-   * 75  → 61.54%
-   * 100 → 100%
    */
   const percentageToPosition = (pct: number) => {
     return (
-      ((pct - MIN_PERCENTAGE) /
-        (MAX_PERCENTAGE - MIN_PERCENTAGE)) *
+      ((pct - minPercentage) /
+        (MAX_PERCENTAGE - minPercentage)) *
       100
     );
   };
@@ -221,7 +220,7 @@ export const PercentageScale: React.FC<PercentageScaleProps> = ({
   const bubbleLeft = `${fraction * 100}%`;
 
   const bubbleTx =
-    clamped <= 40
+    clamped <= minPercentage + 5
       ? 'translateX(0%)'
       : clamped >= 95
         ? 'translateX(-100%)'
@@ -314,7 +313,7 @@ export const PercentageScale: React.FC<PercentageScaleProps> = ({
           ref={rulerRef}
           role="slider"
           aria-label="Select cutoff percentage"
-          aria-valuemin={MIN_PERCENTAGE}
+          aria-valuemin={minPercentage}
           aria-valuemax={MAX_PERCENTAGE}
           aria-valuenow={clamped}
           tabIndex={0}
@@ -404,16 +403,7 @@ export const PercentageScale: React.FC<PercentageScaleProps> = ({
           })}
 
           {/* Major labels */}
-          {[
-            35,
-            40,
-            50,
-            60,
-            70,
-            80,
-            90,
-            100,
-          ].map((pct) => {
+          {majorLabels.map((pct) => {
             const isActive =
               pct === clamped;
 
@@ -421,7 +411,7 @@ export const PercentageScale: React.FC<PercentageScaleProps> = ({
               percentageToPosition(pct);
 
             const tx =
-              pct === 35
+              pct === majorLabels[0]
                 ? '0%'
                 : pct === 100
                   ? '-100%'

@@ -16,6 +16,14 @@ import {
 import { useSearchParams } from 'react-router-dom';
 import { getCategoryAccent } from '../lib/categoryAccents';
 import { LOCALITY_ZONES, parseMultiValue } from '../lib/categoryFilters';
+import {
+  ENGINEERING_SIDEBAR_REGIONS,
+  ENGINEERING_BRANCH_GROUPS,
+  ENGINEERING_PERCENTILE_RANGES,
+  ENGINEERING_CAP_ROUNDS,
+  ENGINEERING_SEAT_CATEGORIES,
+  ENGINEERING_INSTITUTE_STATUSES,
+} from '../lib/engineeringCutoffs';
 
 export type DrawerCategoryType = 'colleges' | 'courses' | 'careers' | 'classes' | 'cutoffs';
 
@@ -293,13 +301,60 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
   inline = false,
 }) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const config = CATEGORY_CONFIGS[category] || CATEGORY_CONFIGS.colleges;
+  const baseConfig = CATEGORY_CONFIGS[category] || CATEGORY_CONFIGS.colleges;
   const accent = getCategoryAccent(category);
-  const CategoryIcon = config.icon;
+  const CategoryIcon = baseConfig.icon;
 
   // Local draft state for filters inside the drawer
   const [draftFilters, setDraftFilters] = useState<Record<string, string>>({});
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  const isEngineeringCutoffs = category === 'cutoffs' && draftFilters.educationLevel === 'engineering';
+
+  const config: CategoryMeta = isEngineeringCutoffs
+    ? {
+        ...baseConfig,
+        searchPlaceholder: 'Search engineering college, DTE code, branch, or city...',
+        discoverySections: [
+          {
+            id: 'region',
+            label: 'Region / Scope',
+            desc: 'Select All Maharashtra, All Mumbai (MMR), or up to 3 regions',
+            options: ENGINEERING_SIDEBAR_REGIONS,
+          },
+          {
+            id: 'branch',
+            label: 'Engineering Branch',
+            desc: 'Major degree branch or specialization',
+            options: ENGINEERING_BRANCH_GROUPS,
+          },
+          {
+            id: 'range',
+            label: 'Percentile Range',
+            desc: 'MHT-CET / CAP percentile bracket',
+            options: ENGINEERING_PERCENTILE_RANGES.map((r) => r.label),
+          },
+          {
+            id: 'capRound',
+            label: 'CAP Round',
+            desc: 'Extra filter — Maharashtra CAP admission round',
+            options: ENGINEERING_CAP_ROUNDS,
+          },
+          {
+            id: 'seatCategory',
+            label: 'Admission Category',
+            desc: 'Extra filter — seat quota / reservation category',
+            options: ENGINEERING_SEAT_CATEGORIES.map((c) => c.label),
+          },
+          {
+            id: 'status',
+            label: 'Institute Type',
+            desc: 'Extra filter — Government, Autonomous, or Un-Aided',
+            options: ENGINEERING_INSTITUTE_STATUSES,
+          },
+        ],
+      }
+    : baseConfig;
 
   // Synchronize draft state when drawer opens or URL params change
   useEffect(() => {
@@ -311,7 +366,9 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
         });
       } else {
         searchParams.forEach((value, key) => {
-          if (value && key !== 'percentage') initial[key] = value;
+          if (value && (key !== 'percentage' || searchParams.get('educationLevel') === 'engineering')) {
+            initial[key] = value;
+          }
         });
       }
       setDraftFilters(initial);
@@ -339,18 +396,60 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
 
   if (!isOpen && !inline) return null;
 
+  // Helper to sync filter map into URL searchParams
+  const syncFiltersToParams = (filtersMap: Record<string, string>) => {
+    const next = new URLSearchParams();
+    Object.entries(filtersMap).forEach(([key, val]) => {
+      if (key === 'percentage' && (filtersMap.educationLevel !== 'engineering' || filtersMap.range)) return;
+      const strVal = String(val ?? '');
+      if (strVal && (!strVal.startsWith('All') || strVal === 'All Mumbai (MMR)') && key !== 'all') {
+        next.set(key, strVal);
+      }
+    });
+    setSearchParams(next, { replace: true });
+  };
+
   // Handle setting a field value
   const handleSelectField = (fieldId: string, value: string) => {
     setDraftFilters((prev) => {
       const next = { ...prev };
 
+      if (fieldId === 'educationLevel') {
+        if (value === 'engineering') {
+          next.educationLevel = 'engineering';
+          delete next.stream;
+          delete next.range;
+          delete next.percentage;
+          if (!next.region) next.region = 'All Mumbai (MMR)';
+        } else {
+          delete next.educationLevel;
+          delete next.branch;
+          delete next.capRound;
+          delete next.seatCategory;
+          delete next.status;
+          delete next.range;
+          delete next.percentage;
+          if (next.region === 'All Mumbai (MMR)') delete next.region;
+        }
+        if (inline && category === 'cutoffs' && !onApply) syncFiltersToParams(next);
+        return next;
+      }
+
       if (fieldId === 'region') {
-        if (value.startsWith('All')) {
+        if (value === 'All Maharashtra' || value === 'All Mumbai') {
           delete next.region;
+          if (inline && category === 'cutoffs' && !onApply) syncFiltersToParams(next);
+          return next;
+        }
+        if (value === 'All Mumbai (MMR)') {
+          next.region = 'All Mumbai (MMR)';
+          if (inline && category === 'cutoffs' && !onApply) syncFiltersToParams(next);
           return next;
         }
 
-        const currentRegions = parseMultiValue(next.region);
+        const currentRegions = parseMultiValue(next.region).filter(
+          (r) => r !== 'All Maharashtra' && r !== 'All Mumbai (MMR)' && r !== 'All Mumbai'
+        );
         if (currentRegions.includes(value)) {
           // Toggle off if already selected
           const filtered = currentRegions.filter((r) => r !== value);
@@ -368,6 +467,32 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
             next.region = [...currentRegions.slice(1), value].join(', ');
           }
         }
+        if (inline && category === 'cutoffs' && !onApply) syncFiltersToParams(next);
+        return next;
+      }
+
+      if (fieldId === 'range' && next.educationLevel === 'engineering') {
+        if (value.startsWith('All')) {
+          delete next.range;
+          delete next.percentage;
+          if (inline && category === 'cutoffs' && !onApply) syncFiltersToParams(next);
+          return next;
+        }
+        const matched = ENGINEERING_PERCENTILE_RANGES.find((r) => r.label === value);
+        const normalizedVal = matched ? matched.id : value.replace(/%/g, '').replace(/[–—]/g, '-');
+        if (next.range === normalizedVal) {
+          delete next.range;
+        } else {
+          next.range = normalizedVal;
+          delete next.percentage;
+        }
+        if (inline && category === 'cutoffs' && !onApply) syncFiltersToParams(next);
+        return next;
+      }
+
+      if (fieldId === 'seatCategory' && value === 'General / Open') {
+        delete next.seatCategory;
+        if (inline && category === 'cutoffs' && !onApply) syncFiltersToParams(next);
         return next;
       }
 
@@ -381,6 +506,7 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
           delete next.level;
         }
       }
+      if (inline && category === 'cutoffs' && !onApply) syncFiltersToParams(next);
       return next;
     });
   };
@@ -401,12 +527,14 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
 
   // Handle Reset button
   const handleReset = () => {
-    setDraftFilters({});
+    const keepEngineering = category === 'cutoffs' && (draftFilters.educationLevel === 'engineering' || searchParams.get('educationLevel') === 'engineering');
+    setDraftFilters(keepEngineering ? { educationLevel: 'engineering' } : {});
     setSearchQuery('');
     if (onReset) {
       onReset();
     } else {
       const next = new URLSearchParams();
+      if (keepEngineering) next.set('educationLevel', 'engineering');
       setSearchParams(next, { replace: true });
     }
     onClose();
@@ -420,9 +548,9 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
       // Sync draftFilters to searchParams without altering filtering logic
       const next = new URLSearchParams();
       Object.entries(draftFilters).forEach(([key, val]) => {
-        if (key === 'percentage') return; // Do not preserve hidden percentage param
+        if (key === 'percentage' && (draftFilters.educationLevel !== 'engineering' || draftFilters.range)) return;
         const strVal = String(val ?? '');
-        if (strVal && !strVal.startsWith('All') && key !== 'all') {
+        if (strVal && (!strVal.startsWith('All') || strVal === 'All Mumbai (MMR)') && key !== 'all') {
           next.set(key, strVal);
         }
       });
@@ -434,8 +562,8 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
   // Active filter count for badge
   const activeCount = Object.keys(draftFilters).reduce((count, k) => {
     const val = draftFilters[k];
-    if (!val || val.startsWith('All') || k === 'all') return count;
-    if (['query', 'category', 'page', 'sort', 'userLoc', 'q'].includes(k)) return count;
+    if (!val || (val.startsWith('All') && val !== 'All Mumbai (MMR)') || k === 'all') return count;
+    if (['query', 'category', 'page', 'sort', 'userLoc', 'q', 'educationLevel'].includes(k)) return count;
     if (k === 'region') return count + parseMultiValue(val).length;
     return count + 1;
   }, 0);
@@ -630,9 +758,28 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
 
             {config.discoverySections.map((section) => {
               const currentValue = draftFilters[section.id] || '';
-              const selectedRegions = section.id === 'region' ? parseMultiValue(draftFilters.region) : [];
+              const selectedRegions =
+                section.id === 'region'
+                  ? parseMultiValue(draftFilters.region).filter(
+                      (r) => r !== 'All Maharashtra' && r !== 'All Mumbai (MMR)' && r !== 'All Mumbai'
+                    )
+                  : [];
+              const showExtraDivider = isEngineeringCutoffs && section.id === 'capRound';
               return (
-                <div key={section.id} className="space-y-2.5">
+                <React.Fragment key={section.id}>
+                  {showExtraDivider && (
+                    <div className="relative py-1">
+                      <div className="absolute inset-0 flex items-center">
+                        <div className="w-full border-t border-slate-200 dark:border-white/10" />
+                      </div>
+                      <div className="relative flex justify-center">
+                        <span className="bg-white dark:bg-[#0D1828] px-2 text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-600 tracking-wider">
+                          Extra Engineering Filters
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                  <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div>
                       <label className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#F4F7FB] block">
@@ -689,10 +836,19 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
                         section.id === 'range' &&
                         currentValue &&
                         (currentValue.replace(/%/g, '').replace(/[–—]/g, '-') ===
-                          opt.replace(/%/g, '').replace(/[–—]/g, '-'));
+                          opt.replace(/%/g, '').replace(/[–—]/g, '-') ||
+                          (currentValue === '0-50' && opt === '0.01–50%'));
 
                       const isSelected = section.id === 'region'
-                        ? (opt.startsWith('All') ? selectedRegions.length === 0 : selectedRegions.includes(opt))
+                        ? (opt === 'All Maharashtra' || opt === 'All Mumbai'
+                            ? !draftFilters.region || draftFilters.region === opt
+                            : opt === 'All Mumbai (MMR)'
+                            ? draftFilters.region === 'All Mumbai (MMR)'
+                            : selectedRegions.includes(opt))
+                        : section.id === 'seatCategory'
+                        ? (currentValue === opt || (!currentValue && opt === 'General / Open'))
+                        : section.id === 'range'
+                        ? (currentValue === opt || isRangeMatch || (!currentValue && !draftFilters.percentage && opt.startsWith('All')))
                         : (currentValue === opt || isRangeMatch || (!currentValue && opt.startsWith('All')));
                       return (
                         <button
@@ -718,6 +874,40 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
                       );
                     })}
                   </div>
+
+                  {isEngineeringCutoffs && section.id === 'range' && (
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="text-[11px] font-medium text-slate-500 dark:text-[#71839A]">
+                        Or max percentile (≤):
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="number"
+                          min="0.01"
+                          max="100"
+                          step="0.01"
+                          placeholder="Any"
+                          value={draftFilters.range ? '' : (draftFilters.percentage || '')}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            setDraftFilters((prev) => {
+                              const next = { ...prev };
+                              delete next.range;
+                              if (raw.trim()) {
+                                next.percentage = raw.trim();
+                              } else {
+                                delete next.percentage;
+                              }
+                              if (inline && category === 'cutoffs' && !onApply) syncFiltersToParams(next);
+                              return next;
+                            });
+                          }}
+                          className="w-20 px-2 py-1 rounded-lg text-xs font-semibold text-center bg-slate-50 dark:bg-[#070D18] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus:border-[#007DCC]"
+                        />
+                        <span className="text-[11px] font-semibold text-slate-400">%ile</span>
+                      </div>
+                    </div>
+                  )}
 
                   {section.id === 'region' && (
                     <div className="mt-3 pt-3 border-t border-slate-100 dark:border-white/10 space-y-2">
@@ -762,7 +952,8 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
                       </div>
                     </div>
                   )}
-                </div>
+                  </div>
+                </React.Fragment>
               );
             })}
           </div>

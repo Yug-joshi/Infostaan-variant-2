@@ -127,9 +127,13 @@ export default function App() {
     navigate('/classes');
   };
 
-  const handleViewAllCutoffs = () => {
+  const handleViewAllCutoffs = (educationLevel?: string) => {
     setIsCutoffOpen(false);
-    navigate('/cutoffs');
+    if (educationLevel === 'engineering') {
+      navigate('/cutoffs?educationLevel=engineering');
+    } else {
+      navigate('/cutoffs');
+    }
   };
 
   const handleApplyClassesFilters = (filters: { interest?: string; region?: string; specialization?: string; searchQuery?: string }) => {
@@ -147,14 +151,23 @@ export default function App() {
     }
   };
 
-  const handleApplyCutoffFilters = (filters: { educationLevel?: string; selectedRangeId?: string | null; percentageExact?: string; stream?: string; region?: string; searchQuery?: string }) => {
+  const handleApplyCutoffFilters = (filters: { educationLevel?: string; selectedRangeId?: string | null; percentageExact?: string; stream?: string; branch?: string; region?: string; searchQuery?: string }) => {
     setIsCutoffOpen(false);
     const params = new URLSearchParams();
     if (filters.educationLevel) params.set('educationLevel', filters.educationLevel);
-    if (filters.selectedRangeId) params.set('range', filters.selectedRangeId);
-    if (filters.percentageExact) params.set('percentage', filters.percentageExact);
-    if (filters.stream && !filters.stream.startsWith('All')) params.set('stream', filters.stream);
-    if (filters.region && !filters.region.startsWith('All')) params.set('region', filters.region);
+    if (filters.selectedRangeId && filters.selectedRangeId !== 'all') {
+      params.set('range', filters.selectedRangeId);
+    } else if (filters.percentageExact) {
+      params.set('percentage', filters.percentageExact);
+    }
+    if (filters.educationLevel === 'engineering') {
+      if (filters.branch && !filters.branch.startsWith('All')) params.set('branch', filters.branch);
+      if (filters.region && filters.region !== 'All Maharashtra') params.set('region', filters.region);
+    } else {
+      if (filters.percentageExact) params.set('percentage', filters.percentageExact);
+      if (filters.stream && !filters.stream.startsWith('All')) params.set('stream', filters.stream);
+      if (filters.region && !filters.region.startsWith('All')) params.set('region', filters.region);
+    }
     if (filters.searchQuery) params.set('query', filters.searchQuery);
     const queryString = params.toString();
     navigate(`/cutoffs${queryString ? '?' + queryString : ''}`);

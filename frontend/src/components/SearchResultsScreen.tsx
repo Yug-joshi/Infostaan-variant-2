@@ -14,6 +14,12 @@ import { ResultFilterDrawer, DrawerCategoryType } from './ResultFilterDrawer';
 import { PDFResource } from '../types';
 import { fetchPDFResources, INITIAL_PDF_RESOURCES } from '../data/pdfResources';
 import { useTheme } from '../context/ThemeContext';
+import {
+  EngineeringDataset,
+  filterEngineeringInstitutes,
+  getCachedEngineeringCutoffs,
+  loadEngineeringCutoffs,
+} from '../lib/engineeringCutoffs';
 
 interface SearchResultsScreenProps {
   defaultCategory?: CategoryType;
@@ -70,7 +76,34 @@ export const SearchResultsScreen: React.FC<SearchResultsScreenProps> = ({
   const percentageParam = searchParams.get('percentage');
   const rangeParam = searchParams.get('range');
   const educationLevelParam = searchParams.get('educationLevel');
+  const branchParam = searchParams.get('branch');
+  const capRoundParam = searchParams.get('capRound');
+  const seatCategoryParam = searchParams.get('seatCategory');
+  const statusParam = searchParams.get('status');
   const sortParam = searchParams.get('sort');
+
+  const isEngineeringCutoff = educationLevelParam === 'engineering';
+  const [engDataset, setEngDataset] = useState<EngineeringDataset | null>(() => getCachedEngineeringCutoffs());
+  const [isEngLoading, setIsEngLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isEngineeringCutoff || engDataset) return;
+    let mounted = true;
+    setIsEngLoading(true);
+    loadEngineeringCutoffs()
+      .then((data) => {
+        if (mounted) {
+          setEngDataset(data);
+          setIsEngLoading(false);
+        }
+      })
+      .catch(() => {
+        if (mounted) setIsEngLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [isEngineeringCutoff, engDataset]);
 
   // Default state is always to show results
   const showResults = true;
@@ -158,7 +191,9 @@ export const SearchResultsScreen: React.FC<SearchResultsScreenProps> = ({
       case 'classes':
         return { badge: 'Mumbai Coaching Classes', title: 'Coaching Classes in Mumbai' };
       case 'cutoffs':
-        return { badge: 'Mumbai Cutoff Explorer', title: 'Admission Cutoffs in Mumbai' };
+        return isEngineeringCutoff
+          ? { badge: 'Engineering Cutoff Explorer', title: 'Engineering Cutoffs (CAP Rounds 1–4)' }
+          : { badge: 'Mumbai Cutoff Explorer', title: 'Admission Cutoffs in Mumbai' };
       case 'pdf':
       case 'pdfs':
         return { badge: 'Mumbai Study Resources', title: 'Educational PDF Resources' };
@@ -170,9 +205,14 @@ export const SearchResultsScreen: React.FC<SearchResultsScreenProps> = ({
   };
 
   const headerInfo = getPageHeaderInfo();
-  const searchSuggestions = inputValue.trim()
-    ? searchInfostaan(inputValue.trim(), 'all', pdfResources).slice(0, 6)
-    : [];
+  const searchSuggestions = useMemo(() => {
+    const q = inputValue.trim();
+    if (!q) return [];
+    if (isEngineeringCutoff) {
+      return filterEngineeringInstitutes(engDataset, { query: q }).slice(0, 6);
+    }
+    return searchInfostaan(q, 'all', pdfResources).slice(0, 6);
+  }, [inputValue, isEngineeringCutoff, engDataset, pdfResources]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const resultsContainerRef = useRef<HTMLDivElement>(null);
@@ -192,6 +232,20 @@ export const SearchResultsScreen: React.FC<SearchResultsScreenProps> = ({
   };
 
   const filteredResults = useMemo(() => {
+    if (isEngineeringCutoff) {
+      return filterEngineeringInstitutes(engDataset, {
+        region: regionParam,
+        branch: branchParam,
+        range: rangeParam,
+        percentage: percentageParam,
+        capRound: capRoundParam,
+        seatCategory: seatCategoryParam,
+        status: statusParam,
+        query,
+        sort: sortParam,
+      });
+    }
+
     if (activeCategory === 'cutoffs' || percentageParam || rangeParam || educationLevelParam) {
       let cutoffs = FYJC_CUTOFFS;
 
@@ -321,7 +375,7 @@ export const SearchResultsScreen: React.FC<SearchResultsScreenProps> = ({
     }
 
     return raw;
-  }, [query, activeCategory, pdfResources, regionParam, streamParam, fieldParam, interestParam, industryParam, specializationParam, percentageParam, rangeParam, educationLevelParam, sortParam]);
+  }, [query, activeCategory, pdfResources, regionParam, streamParam, fieldParam, interestParam, industryParam, specializationParam, percentageParam, rangeParam, educationLevelParam, sortParam, isEngineeringCutoff, engDataset, branchParam, capRoundParam, seatCategoryParam, statusParam]);
 
   const [searchPhase, setSearchPhase] = useState<'idle' | 'understanding' | 'skeleton' | 'done'>('done');
 
@@ -339,7 +393,7 @@ export const SearchResultsScreen: React.FC<SearchResultsScreenProps> = ({
       next.delete('page');
       setSearchParams(next, { replace: true });
     }
-  }, [activeCategory, query, streamParam, regionParam, rangeParam, percentageParam, sortParam]);
+  }, [activeCategory, query, streamParam, regionParam, rangeParam, percentageParam, sortParam, educationLevelParam, branchParam, capRoundParam, seatCategoryParam, statusParam]);
 
   const totalPages = Math.max(1, Math.ceil(filteredResults.length / ITEMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
@@ -410,7 +464,11 @@ export const SearchResultsScreen: React.FC<SearchResultsScreenProps> = ({
                   setIsSearchDropdownOpen(true);
                 }}
                 onFocus={() => setIsSearchDropdownOpen(true)}
-                placeholder="Search colleges, courses, people, PDFs, and more..."
+                placeholder={
+                  isEngineeringCutoff
+                    ? 'Search engineering colleges, DTE code, branch, or city...'
+                    : 'Search colleges, courses, people, PDFs, and more...'
+                }
                 className="w-full min-w-0 bg-transparent font-medium text-sm sm:text-base text-slate-900 dark:text-[#F4F7FB] placeholder:text-slate-400 dark:placeholder:text-[#A9B8CA]/60 focus:outline-none"
               />
               {inputValue && (
@@ -435,6 +493,10 @@ export const SearchResultsScreen: React.FC<SearchResultsScreenProps> = ({
                         type="button"
                         onClick={() => {
                           setIsSearchDropdownOpen(false);
+                          if (isEngineeringCutoff && item.collegeSlug) {
+                            handleActionClick(item);
+                            return;
+                          }
                           if (item.action || item.href || item.category === 'pdf' || item.category === 'pdfs' || item.category === 'connect' || item.category === 'careers') {
                             handleActionClick(item);
                             return;
@@ -468,12 +530,18 @@ export const SearchResultsScreen: React.FC<SearchResultsScreenProps> = ({
                         return next;
                       }, { replace: true });
                       setIsSearchDropdownOpen(false);
-                      setActiveCategory('all');
-                      setSearchPhase('understanding');
+                      if (!isEngineeringCutoff) {
+                        setActiveCategory('all');
+                        setSearchPhase('understanding');
+                      }
                     }}
                     className="w-full text-left px-4 py-2.5 mt-1 hover:bg-slate-100 dark:hover:bg-[#242a36] rounded-xl transition-colors flex items-center justify-between text-xs sm:text-sm font-semibold text-[#007DCC] dark:text-[#86cfff] border-t border-slate-100 dark:border-white/5"
                   >
-                    <span>Search "{inputValue.trim()}" in All Categories</span>
+                    <span>
+                      {isEngineeringCutoff
+                        ? `Search "${inputValue.trim()}" in Engineering Cutoffs`
+                        : `Search "${inputValue.trim()}" in All Categories`}
+                    </span>
                     <Search className="w-4 h-4" />
                   </button>
                 </div>
@@ -636,6 +704,10 @@ export const SearchResultsScreen: React.FC<SearchResultsScreenProps> = ({
                   </button>
                 )}
               </div>
+            ) : (isEngLoading || (isEngineeringCutoff && !engDataset)) ? (
+              <div className="py-12">
+                <PencilLoader size="medium" variant="spin" message="Loading Engineering CAP Round 1–4 cutoffs..." />
+              </div>
             ) : searchPhase === 'understanding' ? (
               <div className="py-12">
                 <PencilLoader size="medium" variant="spin" message={getLoaderMessage(activeCategory)} />
@@ -658,12 +730,16 @@ export const SearchResultsScreen: React.FC<SearchResultsScreenProps> = ({
                       </p>
                       <button
                         onClick={() => {
-                          setInputValue('Hinduja');
-                          setActiveCategory('all');
+                          if (isEngineeringCutoff) {
+                            navigate('/cutoffs?educationLevel=engineering');
+                          } else {
+                            setInputValue('Hinduja');
+                            setActiveCategory('all');
+                          }
                         }}
                         className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#007DCC] text-white text-xs sm:text-sm font-semibold hover:bg-[#006cb0] transition-colors"
                       >
-                        Adjust search or filters
+                        {isEngineeringCutoff ? 'Reset Engineering Filters' : 'Adjust search or filters'}
                       </button>
                     </div>
                   ) : (
@@ -799,7 +875,9 @@ export const SearchResultsScreen: React.FC<SearchResultsScreenProps> = ({
                                   <MapPin className="w-3.5 h-3.5 shrink-0 mt-[2px] text-slate-400 dark:text-[#71839A]" />
                                   <span className="min-w-0 text-xs leading-snug break-words font-medium">
                                     {item.category === 'cutoffs'
-                                      ? (item.meta && item.meta[1] ? item.meta[1].replace('Region: ', '') + ', Mumbai' : item.badgeSub || 'Mumbai')
+                                      ? (isEngineeringCutoff
+                                          ? (item.meta && item.meta[1] ? item.meta[1] : 'Maharashtra')
+                                          : (item.meta && item.meta[1] ? item.meta[1].replace('Region: ', '') + ', Mumbai' : item.badgeSub || 'Mumbai'))
                                       : item.badgeSub || 'Mumbai'}
                                   </span>
                                 </div>
@@ -810,7 +888,9 @@ export const SearchResultsScreen: React.FC<SearchResultsScreenProps> = ({
                                       {isCutoff ? (item.badgeSub ? item.badgeSub.split(' ')[0] : 'Cutoff') : highestCutoff !== null ? `${highestCutoff}%` : item.subtitle!.split('Cutoff:')[1]?.trim()}
                                     </span>
                                     <span className="text-[11px] font-semibold text-slate-600 dark:text-[#A9B8CA] uppercase tracking-wide">
-                                      FYJC Cutoff
+                                      {isCutoff && isEngineeringCutoff
+                                        ? `${item.badgeSub?.match(/CAP R\d+/)?.[0] || 'CAP'} Cutoff`
+                                        : 'FYJC Cutoff'}
                                     </span>
                                   </div>
                                 )}

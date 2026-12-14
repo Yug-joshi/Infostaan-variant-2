@@ -24,6 +24,7 @@ import { getCollegeDetails } from '../data/mockData';
 import { CUTOFFS } from '../data/cutoffs';
 import { FYJC_CUTOFFS } from '../data/fyjcCutoffs';
 import { getCollegeCutoffGroup } from '../lib/collegeData';
+import { EngineeringDetailView } from './EngineeringDetailView';
 import gsap from 'gsap';
 
 interface CollegeDetailScreenProps {
@@ -43,6 +44,17 @@ export const CollegeDetailScreen: React.FC<CollegeDetailScreenProps> = ({
   const navigate = useNavigate();
   const collegeId = slug || 'mithibai'; // Fallback
   const isSaved = savedItems.some((item) => item.collegeId === collegeId);
+
+  if (collegeId.startsWith('eng-')) {
+    return (
+      <EngineeringDetailView
+        slug={collegeId}
+        isSaved={isSaved}
+        onToggleSave={onToggleSave}
+      />
+    );
+  }
+
   const college: CollegeDetail = getCollegeDetails(collegeId);
   const collegeCutoffs = CUTOFFS.filter(c => c.collegeId === collegeId);
   const [searchParams] = useSearchParams();
