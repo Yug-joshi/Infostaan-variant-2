@@ -2,6 +2,36 @@ export type ScreenType = 'home' | 'search' | 'college-detail' | 'saved' | 'guida
 
 export type CategoryType = 'all' | 'colleges' | 'courses' | 'careers' | 'classes' | 'cutoffs' | 'pdf' | 'pdfs' | 'connect';
 
+export type ExamType =
+  | 'FYJC'
+  | 'MHT CET'
+  | 'JEE Main'
+  | 'MH CET Law (3-Year LLB)';
+
+export type LawCategoryKey =
+  | 'open'
+  | 'sc'
+  | 'st'
+  | 'obc'
+  | 'open_ews'
+  | 'nt_1'
+  | 'nt_2'
+  | 'nt_3'
+  | 'sebc'
+  | 'dt_vj';
+
+export interface LawCutoffEntry {
+  id: string;
+  srNo: number;
+  collegeName: string;
+  city: string;
+  exam: 'MH CET Law (3-Year LLB)';
+  year: number;
+  cutoffType: 'expected' | 'actual';
+  source: string;
+  cutoffs: Record<LawCategoryKey, number | null>;
+}
+
 export interface SearchResultItem {
   id: string;
   category: 'colleges' | 'courses' | 'careers' | 'classes' | 'cutoffs' | 'pdf' | 'pdfs' | 'connect' | 'pages';
@@ -23,6 +53,9 @@ export interface SearchResultItem {
   discipline?: string[];
   qualificationLevel?: string;
   courseFamily?: string;
+  exam?: ExamType;
+  cutoffYear?: number;
+  cutoffType?: 'expected' | 'actual';
 }
 
 export interface CollegeDetail {
@@ -53,6 +86,7 @@ export interface CollegeDetail {
     keepInMind: string;
   };
   compareTargetName: string;
+  lawCutoff?: LawCutoffEntry;
 }
 
 export interface ShortlistItem {
@@ -114,7 +148,6 @@ export interface PurchasedPdfItem {
   purchasedAt: string;
   status: 'confirmed' | 'pending';
 }
-
 
 export interface ComparisonProfile {
   name: string;

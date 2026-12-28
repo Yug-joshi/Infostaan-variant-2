@@ -1,17 +1,62 @@
 import { ALL_SEARCH_RESULTS } from '../data/mockData';
+import { LAW_CUTOFFS_2026 } from '../data/cutoffs';
+import type { LawCutoffEntry } from '../types';
 import {
   CanonicalRegion,
   resolveCanonicalRegion,
   resolveItemCanonicalRegion,
   matchItemRegion,
 } from './categoryFilters';
+import { filterLawColleges, formatLawCutoff, getLawCutoffValue } from './lawCutoffs';
+
+export interface LawRecommendationInput {
+  streamOrExam?: string;
+  percentile?: number;
+  category?: string;
+  city?: string;
+  limit?: number;
+}
+
+export function isLawExamOrStream(value?: string): boolean {
+  if (!value) return false;
+  const normalized = value.trim().toLowerCase();
+  return (
+    normalized === 'law' ||
+    normalized === 'llb' ||
+    normalized === 'mh cet law (3-year llb)' ||
+    normalized.includes('law')
+  );
+}
+
+export function recommendLawColleges(
+  input: LawRecommendationInput
+): LawCutoffEntry[] {
+  const { percentile, category = 'Open', city, limit = 15 } = input;
+
+  const matches = filterLawColleges(LAW_CUTOFFS_2026, {
+    percentile,
+    category,
+    city,
+  });
+
+  return matches
+    .sort((a, b) => {
+      const aCut = getLawCutoffValue(a, category) ?? -1;
+      const bCut = getLawCutoffValue(b, category) ?? -1;
+      return bCut - aCut;
+    })
+    .slice(0, limit);
+}
 
 export interface RecommendationQuery {
-  stage: string; // 'class10' | 'class12-commerce' | 'class12-science' | 'undergrad'
-  interests: string[]; // ['commerce-finance', 'management-bms', 'tech-coding', 'design-media']
+  stage: string; // 'class10' | 'class12-commerce' | 'class12-science' | 'undergrad' | 'law'
+  interests: string[]; // ['commerce-finance', 'management-bms', 'tech-coding', 'design-media', 'law']
   location: string; // 'central' | 'south-mumbai' | 'western' | 'eastern' | 'harbour' | 'all-mumbai' or canonical region
   priority: string; // 'ca-flexibility' | 'placements' | 'brand' | 'fest'
   limit?: number; // Optional display limit; when omitted, ALL eligible colleges are returned
+  exam?: string; // Optional exam override, e.g. 'MH CET Law (3-Year LLB)'
+  percentile?: number; // Optional percentile for cutoff-aware filtering
+  category?: string; // Optional category label for Law cutoffs, e.g. 'Open', 'NT 1 (NT-B)', 'DT/VJ'
 }
 
 export interface RecommendationResult {
@@ -785,6 +830,71 @@ export function normalizeLocationPreference(location: string | null | undefined)
   return 'All Mumbai';
 }
 
+function buildLawRecommendationDiagnostics(
+  query: RecommendationQuery,
+  normalizedRegion: string
+): RecommendationDiagnostics {
+  const category = query.category || 'Open';
+  const cityFilter =
+    normalizedRegion === 'All Mumbai' ? undefined : normalizedRegion;
+
+  const lawMatches = filterLawColleges(LAW_CUTOFFS_2026, {
+    percentile: query.percentile,
+    category,
+    city: cityFilter,
+  });
+
+  const sorted = [...lawMatches].sort((a, b) => {
+    const aCut = getLawCutoffValue(a, category) ?? -1;
+    const bCut = getLawCutoffValue(b, category) ?? -1;
+    return bCut - aCut;
+  });
+
+  const totalEligibleScored = sorted.length;
+  const resultsToRender =
+    typeof query.limit === 'number' && query.limit > 0
+      ? sorted.slice(0, query.limit)
+      : sorted;
+
+  const finalRecommendations: RecommendationResult[] = resultsToRender.map(
+    (entry, index) => {
+      const region =
+        resolveCanonicalRegion(entry.city) ?? ('All Mumbai' as const);
+      const cutoffVal = getLawCutoffValue(entry, category);
+      const matchRateNum = Math.max(78, Math.min(98, 98 - index));
+
+      return {
+        id: entry.id,
+        name: entry.collegeName,
+        badge: `Expected ${entry.year} (Infostaan)`,
+        location: entry.city,
+        canonicalRegion: region,
+        desc: `${entry.exam} • ${category}: ${formatLawCutoff(cutoffVal)}`,
+        matchRate: `${matchRateNum}% Match`,
+        score: cutoffVal ?? 0,
+        actionText: `Explore ${entry.collegeName.split(' ')[0]}`,
+      };
+    }
+  );
+
+  return {
+    query,
+    normalizedRegion,
+    initialCandidateCount: LAW_CUTOFFS_2026.length,
+    totalCandidatesBeforeFilter: LAW_CUTOFFS_2026.length,
+    candidatesWithResolvedIdentities: LAW_CUTOFFS_2026.length,
+    candidatesWithVerifiedLocations: LAW_CUTOFFS_2026.length,
+    candidatesWithUnresolvedLocations: 0,
+    remainingAfterLocationFilter: totalEligibleScored,
+    remainingAfterAcademicFilter: totalEligibleScored,
+    countAfterDeduplication: totalEligibleScored,
+    totalEligibleScored,
+    totalRendered: finalRecommendations.length,
+    hiddenCount: Math.max(0, totalEligibleScored - finalRecommendations.length),
+    finalRecommendations,
+  };
+}
+
 /**
  * Generates personalized college recommendations strictly enforcing location eligibility.
  *
@@ -813,6 +923,15 @@ export function getRecommendationDiagnostics(
   // Step 1: Collect user answers & Step 2: Normalize location preference
   const { stage, interests = [], location, priority = 'ca-flexibility', limit } = query;
   const normalizedRegion = normalizeLocationPreference(location);
+
+  // Route Law exam / stream queries to the MH CET Law (3-Year LLB) 2026 dataset
+  if (
+    isLawExamOrStream(query.exam) ||
+    isLawExamOrStream(stage) ||
+    interests.some((i) => isLawExamOrStream(i))
+  ) {
+    return buildLawRecommendationDiagnostics(query, normalizedRegion);
+  }
 
   // Step 3: Load real candidate colleges and resolve identities & verified locations
   const rawCandidates = COLLEGE_PROFILES;

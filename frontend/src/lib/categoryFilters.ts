@@ -1,6 +1,33 @@
-import { SearchResultItem } from '../types';
+import { SearchResultItem, LawCutoffEntry } from '../types';
 import { CLASSES, ClassData } from '../data/classes';
 import { ALL_SEARCH_RESULTS } from '../data/mockData';
+import { LAW_CUTOFFS_2026 } from '../data/cutoffs';
+import {
+  buildLawSearchToken,
+  filterLawColleges,
+  formatLawCutoff,
+  getLawCutoffValue,
+  normalizeLawCategory,
+} from './lawCutoffs';
+
+export {
+  buildLawSearchToken,
+  filterLawColleges,
+  formatLawCutoff,
+  getLawCutoffValue,
+  normalizeLawCategory,
+};
+
+export function applyLawCategoryFilter(params: {
+  colleges?: LawCutoffEntry[];
+  percentile?: number;
+  category?: string;
+  city?: string;
+  query?: string;
+}): LawCutoffEntry[] {
+  const { colleges = LAW_CUTOFFS_2026, ...options } = params;
+  return filterLawColleges(colleges, options);
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Locality utilities (Mumbai only)
@@ -211,15 +238,15 @@ export const resolveItemCanonicalRegion = (
   item:
     | SearchResultItem
     | {
-        title: string;
-        badgeSub?: string;
-        meta?: string[];
-        subtitle?: string;
-        location?: string;
-        area?: string;
-        locality?: string;
-        address?: string;
-      },
+      title: string;
+      badgeSub?: string;
+      meta?: string[];
+      subtitle?: string;
+      location?: string;
+      area?: string;
+      locality?: string;
+      address?: string;
+    },
 ): CanonicalRegion | null => {
   // 1. Check badgeSub (e.g., 'Churchgate, South Mumbai', 'Vile Parle West, Western Suburbs', 'Harbour / Central-East, Mumbai')
   if (item.badgeSub) {
@@ -571,9 +598,9 @@ export const matchClassRegion = (cls: ClassData, targetRegion: string): boolean 
   if (targets.length > 1) return targets.some((t) => matchClassRegion(cls, t));
 
   const regionStr = (cls.region || '').toUpperCase();
-  const areaStr   = (cls.area    || '').toUpperCase();
-  const addrStr   = (cls.address || '').toUpperCase();
-  const combined  = `${regionStr} ${areaStr} ${addrStr}`;
+  const areaStr = (cls.area || '').toUpperCase();
+  const addrStr = (cls.address || '').toUpperCase();
+  const combined = `${regionStr} ${areaStr} ${addrStr}`;
 
   // Locality: match the class's own area / address fields only.
   if (isLocality(targetRegion)) return textHasLocality(`${areaStr} ${addrStr}`, targetRegion);
@@ -718,8 +745,7 @@ export const getAvailableLocalities = (category: 'colleges' | 'classes'): string
     localityCache[category] = category === 'classes'
       ? MUMBAI_LOCALITIES.filter((loc) => filterClasses({ region: loc }).length > 0)
       : MUMBAI_LOCALITIES.filter((loc) =>
-          ALL_SEARCH_RESULTS.some((item) => item.category === 'colleges' && matchItemRegion(item, loc)));
+        ALL_SEARCH_RESULTS.some((item) => item.category === 'colleges' && matchItemRegion(item, loc)));
   }
   return localityCache[category]!;
 };
-
