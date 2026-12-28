@@ -35,7 +35,7 @@ interface CutoffModalProps {
 const EDUCATION_LEVELS = [
   { id: 'fyjc', label: 'FYJC / 11th', hasData: true, desc: 'First Year Junior College (11th admission) cutoffs across Mumbai' },
   { id: 'engineering', label: 'Engineering', hasData: true, desc: 'B.E. / B.Tech CAP Round 1–4 cutoffs across Mumbai & Maharashtra' },
-  { id: 'law3', label: 'Law 3-Year (MH CET)', hasData: true, desc: 'LLB 3-Year expected 2026 cutoffs across Mumbai & MMR (Infostaan)' },
+  { id: 'law3', label: 'Law 3-Year (MH CET)', hasData: true, desc: 'LLB 3-Year expected 2026 cutoffs across Mumbai & MMR' },
   { id: 'law5', label: 'Law 5-Year (MH CET)', hasData: false, desc: 'Integrated LLB 5-Year cutoffs (Data Coming Soon)' },
 ];
 
@@ -51,6 +51,16 @@ const MUMBAI_REGIONS = [
 ];
 
 const LAW_CATEGORY_OPTIONS = Object.values(LAW_CATEGORY_LABELS);
+
+const LAW_PERCENTILE_RANGES = [
+  { id: '50-60', label: '50–60%', min: 50, max: 60 },
+  { id: '60-70', label: '60–70%', min: 60, max: 70 },
+  { id: '70-80', label: '70–80%', min: 70, max: 80 },
+  { id: '80-85', label: '80–85%', min: 80, max: 85 },
+  { id: '85-90', label: '85–90%', min: 85, max: 90 },
+  { id: '90-95', label: '90–95%', min: 90, max: 95 },
+  { id: '95-100', label: '95–100%', min: 95, max: 100 },
+];
 
 interface PercentageRangeOption {
   id: string;
@@ -213,7 +223,7 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
 
   const handleViewAllClick = () => {
     const level = pending.educationLevel;
-    onClose(); // Always close the popup before navigating to a full page
+    onClose();
     if (onViewAll) {
       onViewAll(level);
     }
@@ -293,7 +303,7 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
     applied.educationLevel === 'law3' ? filteredLawColleges.length : filteredColleges.length;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-3 pt-24 sm:p-6">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
       <div
         className="absolute inset-0 backdrop-blur-md transition-opacity"
         style={{ background: isDark ? 'rgba(3, 7, 18, 0.78)' : 'rgba(7, 13, 24, 0.65)' }}
@@ -301,7 +311,7 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
       />
 
       <div
-        className="relative w-full max-w-4xl max-h-[70vh] sm:max-h-[90vh] border shadow-2xl rounded-t-3xl rounded-b-2xl sm:rounded-3xl flex flex-col overflow-hidden text-slate-900 dark:text-[#F4F7FB] backdrop-blur-xl transition-colors duration-200"
+        className="relative w-full max-w-4xl max-h-[85vh] sm:max-h-[90vh] border shadow-2xl rounded-3xl flex flex-col overflow-hidden text-slate-900 dark:text-[#F4F7FB] backdrop-blur-xl transition-colors duration-200"
         style={{
           background: isDark ? 'rgba(13, 24, 40, 0.82)' : 'rgba(255, 255, 255, 0.78)',
           borderColor: isDark ? accent.borderDark : accent.borderLight,
@@ -311,22 +321,24 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
         }}
       >
         <div
-          className="shrink-0 px-6 py-4 border-b flex items-center justify-between transition-colors duration-200"
+          className="shrink-0 px-5 sm:px-6 py-4 border-b flex items-center justify-between transition-colors duration-200"
           style={{
             background: isDark ? accent.bgDark : accent.bgLight,
             borderColor: isDark ? accent.borderDark : accent.borderLight,
           }}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div
               className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
               style={{ background: isDark ? 'rgba(255, 255, 255, 0.08)' : accent.bgDark }}
             >
               <Activity className="w-[18px] h-[18px]" style={{ color: isDark ? accent.chipTextDark : accent.color }} />
             </div>
-            <div>
-              <h2 className="text-lg font-bold leading-tight text-slate-900 dark:text-[#F4F7FB]">Mumbai Cutoff Explorer</h2>
-              <p className="text-xs text-slate-500 dark:text-[#71839A]">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold leading-tight text-slate-900 dark:text-[#F4F7FB] truncate">
+                Mumbai Cutoff Explorer
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-[#71839A] truncate">
                 {step === 1
                   ? 'Step 1 of 4: Select Education Level'
                   : step === 2
@@ -339,7 +351,7 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
                       ? isEngineering
                         ? 'Step 3 of 4: Select Engineering Branch'
                         : isLaw3
-                          ? 'Step 3 of 4: Enter Percentile (Optional)'
+                          ? 'Step 3 of 4: Percentile Range (Optional)'
                           : 'Step 3 of 4: Cutoff Percentage Range'
                       : step === 4
                         ? isEngineering
@@ -351,21 +363,21 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-900 dark:text-[#71839A] dark:hover:text-[#F4F7FB] rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+            className="p-2 text-slate-400 hover:text-slate-900 dark:text-[#71839A] dark:hover:text-[#F4F7FB] rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 transition-colors shrink-0"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 text-left">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 text-left">
           {step === 1 && (
-            <div className="max-w-2xl mx-auto space-y-6">
+            <div className="max-w-2xl mx-auto space-y-5">
               <div>
-                <h3 className="text-2xl font-bold text-slate-900 dark:text-[#F4F7FB] mb-2">
+                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#F4F7FB] mb-1.5">
                   Select Education Level
                 </h3>
-                <p className="text-sm text-slate-500 dark:text-[#71839A]">
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-[#71839A]">
                   Choose your target qualification level to check cutoff trends across Mumbai.
                 </p>
               </div>
@@ -375,19 +387,23 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
                   <button
                     key={level.id}
                     onClick={() => handleSelectEducationLevel(level.id)}
-                    className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${pending.educationLevel === level.id
+                    className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${pending.educationLevel === level.id
                       ? 'text-slate-900 dark:text-[#F4F7FB]'
                       : 'bg-white/60 dark:bg-[#162232] border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 hover:bg-slate-50 dark:hover:bg-[#1c2b3f]'
                       }`}
-                    style={pending.educationLevel === level.id ? {
-                      background: isDark ? accent.bgDark : accent.bgLight,
-                      borderColor: isDark ? accent.colorHover : accent.ring,
-                      boxShadow: `0 0 0 1.5px ${isDark ? accent.colorHover : accent.ring}`,
-                    } : undefined}
+                    style={
+                      pending.educationLevel === level.id
+                        ? {
+                          background: isDark ? accent.bgDark : accent.bgLight,
+                          borderColor: isDark ? accent.colorHover : accent.ring,
+                          boxShadow: `0 0 0 1.5px ${isDark ? accent.colorHover : accent.ring}`,
+                        }
+                        : undefined
+                    }
                   >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-base text-slate-900 dark:text-[#F4F7FB]">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-[#F4F7FB]">
                           {level.label}
                         </span>
                         {!level.hasData && (
@@ -538,20 +554,29 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
                       ? 'text-slate-900 dark:text-[#F4F7FB]'
                       : 'bg-white/60 dark:bg-[#162232] border-slate-200 dark:border-white/10 text-slate-700 dark:text-[#C5D3E3] hover:border-slate-300 dark:hover:border-white/20 hover:bg-slate-50 dark:hover:bg-[#1c2b3f]'
                       }`}
-                    style={pending.stream === s ? {
-                      background: isDark ? accent.bgDark : accent.bgLight,
-                      borderColor: isDark ? accent.colorHover : accent.ring,
-                      boxShadow: `0 0 0 1.5px ${isDark ? accent.colorHover : accent.ring}`,
-                    } : undefined}
+                    style={
+                      pending.stream === s
+                        ? {
+                          background: isDark ? accent.bgDark : accent.bgLight,
+                          borderColor: isDark ? accent.colorHover : accent.ring,
+                          boxShadow: `0 0 0 1.5px ${isDark ? accent.colorHover : accent.ring}`,
+                        }
+                        : undefined
+                    }
                   >
                     <div className="flex items-center gap-3">
                       <div
                         className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
                         style={{
-                          background: pending.stream === s
-                            ? (isDark ? accent.colorHover : accent.color)
-                            : (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)'),
-                          color: pending.stream === s ? '#ffffff' : (isDark ? '#C5D3E3' : '#475569'),
+                          background:
+                            pending.stream === s
+                              ? isDark
+                                ? accent.colorHover
+                                : accent.color
+                              : isDark
+                                ? 'rgba(255,255,255,0.06)'
+                                : 'rgba(0,0,0,0.04)',
+                          color: pending.stream === s ? '#ffffff' : isDark ? '#C5D3E3' : '#475569',
                         }}
                       >
                         <BookOpen className="w-4 h-4" />
@@ -639,24 +664,90 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
             <div className="max-w-xl mx-auto space-y-4 text-center">
               <div>
                 <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#F4F7FB] mb-1">
-                  Enter MH CET Law Percentile
+                  Select MH CET Law Percentile Range
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-[#71839A]">
-                  Optional — leave blank to browse all 54 colleges with their expected 2026 cutoffs.
+                  Pick a target range or slide your percentile — optional, leave blank to view all 54 colleges.
                 </p>
               </div>
-              <div className="flex items-center justify-center gap-2 pt-2">
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="0.01"
-                  placeholder="e.g. 94.50"
-                  value={pending.percentageExact}
-                  onChange={(e) => setPendingField('percentageExact', e.target.value)}
-                  className="w-32 px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#162232] border border-slate-300 dark:border-white/10 font-bold text-sm text-center text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus:border-[#0B9EC4]"
+
+              <div>
+                <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-[#A9B8CA] mb-2 text-left">
+                  Quick select:
+                </h4>
+                <div className="grid grid-cols-3 sm:grid-cols-7 gap-1.5 sm:gap-2">
+                  {LAW_PERCENTILE_RANGES.map((r) => (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => {
+                        setPendingField('selectedRangeId', r.id);
+                        setPendingField('percentageExact', String(r.max));
+                      }}
+                      className={`py-2 px-1.5 rounded-xl border text-xs font-bold transition-all text-center cursor-pointer ${pending.selectedRangeId === r.id
+                        ? ''
+                        : 'bg-white/60 dark:bg-[#162232] border-slate-200 dark:border-white/10 text-slate-700 dark:text-[#C5D3E3] hover:border-slate-300 dark:hover:border-white/20 hover:bg-slate-50 dark:hover:bg-[#1c2b3f]'
+                        }`}
+                      style={
+                        pending.selectedRangeId === r.id
+                          ? {
+                            background: isDark ? accent.bgDark : accent.bgLight,
+                            borderColor: isDark ? accent.colorHover : accent.ring,
+                            boxShadow: `0 0 0 1.5px ${isDark ? accent.colorHover : accent.ring}`,
+                            color: isDark ? accent.chipTextDark : accent.selectedText,
+                          }
+                          : undefined
+                      }
+                    >
+                      {r.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 dark:border-white/5">
+                <PercentageScale
+                  min={50}
+                  value={Math.min(100, Math.max(50, parseFloat(pending.percentageExact) || 90))}
+                  onChange={(val) => {
+                    setPendingField('percentageExact', String(val));
+                    const matched = LAW_PERCENTILE_RANGES.find(
+                      (r) => val >= r.min && val <= r.max
+                    );
+                    setPendingField('selectedRangeId', matched ? matched.id : null);
+                  }}
                 />
-                <span className="font-bold text-sm text-slate-500">%ile</span>
+
+                <div className="flex items-center justify-center gap-2 mt-2 pt-2 border-t border-slate-100 dark:border-white/5">
+                  <span className="text-xs font-bold text-slate-500 dark:text-[#A9B8CA]">
+                    Or enter your percentile:
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.01"
+                      placeholder="e.g. 94.50"
+                      value={pending.percentageExact}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setPendingField('percentageExact', raw);
+                        const val = parseFloat(raw);
+                        if (!isNaN(val)) {
+                          const matched = LAW_PERCENTILE_RANGES.find(
+                            (r) => val >= r.min && val <= r.max
+                          );
+                          setPendingField('selectedRangeId', matched ? matched.id : null);
+                        } else {
+                          setPendingField('selectedRangeId', null);
+                        }
+                      }}
+                      className="w-24 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#162232] border border-slate-300 dark:border-white/10 font-bold text-sm text-center text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus:border-[#0B9EC4]"
+                    />
+                    <span className="font-bold text-sm text-slate-500">%ile</span>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -689,12 +780,16 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
                         ? ''
                         : 'bg-white/60 dark:bg-[#162232] border-slate-200 dark:border-white/10 text-slate-700 dark:text-[#C5D3E3] hover:border-slate-300 dark:hover:border-white/20 hover:bg-slate-50 dark:hover:bg-[#1c2b3f]'
                         }`}
-                      style={pending.selectedRangeId === r.id ? {
-                        background: isDark ? accent.bgDark : accent.bgLight,
-                        borderColor: isDark ? accent.colorHover : accent.ring,
-                        boxShadow: `0 0 0 1.5px ${isDark ? accent.colorHover : accent.ring}`,
-                        color: isDark ? accent.chipTextDark : accent.selectedText,
-                      } : undefined}
+                      style={
+                        pending.selectedRangeId === r.id
+                          ? {
+                            background: isDark ? accent.bgDark : accent.bgLight,
+                            borderColor: isDark ? accent.colorHover : accent.ring,
+                            boxShadow: `0 0 0 1.5px ${isDark ? accent.colorHover : accent.ring}`,
+                            color: isDark ? accent.chipTextDark : accent.selectedText,
+                          }
+                          : undefined
+                      }
                     >
                       {r.label}
                     </button>
@@ -707,7 +802,7 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
                   value={dialValue}
                   onChange={(val) => {
                     setPendingField('percentageExact', String(val));
-                    const matched = PERCENTAGE_RANGES.find(r => val >= r.min && val <= r.max);
+                    const matched = PERCENTAGE_RANGES.find((r) => val >= r.min && val <= r.max);
                     setPendingField('selectedRangeId', matched ? matched.id : null);
                   }}
                 />
@@ -728,7 +823,7 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
                         setPendingField('percentageExact', raw);
                         const val = parseFloat(raw);
                         if (!isNaN(val)) {
-                          const matched = PERCENTAGE_RANGES.find(r => val >= r.min && val <= r.max);
+                          const matched = PERCENTAGE_RANGES.find((r) => val >= r.min && val <= r.max);
                           setPendingField('selectedRangeId', matched ? matched.id : null);
                         }
                       }}
@@ -851,11 +946,15 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
                           ? ''
                           : 'bg-white/60 dark:bg-[#162232] border-slate-200 dark:border-white/10 text-slate-700 dark:text-[#C5D3E3] hover:border-slate-300 dark:hover:border-white/20 hover:bg-slate-50 dark:hover:bg-[#1c2b3f]'
                           }`}
-                        style={pending.region === r ? {
-                          background: isDark ? accent.bgDark : accent.bgLight,
-                          borderColor: isDark ? accent.colorHover : accent.ring,
-                          color: isDark ? accent.chipTextDark : accent.selectedText,
-                        } : undefined}
+                        style={
+                          pending.region === r
+                            ? {
+                              background: isDark ? accent.bgDark : accent.bgLight,
+                              borderColor: isDark ? accent.colorHover : accent.ring,
+                              color: isDark ? accent.chipTextDark : accent.selectedText,
+                            }
+                            : undefined
+                        }
                       >
                         {r}
                       </button>
@@ -1047,7 +1146,7 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
         </div>
 
         <div
-          className="shrink-0 px-6 py-4 border-t flex items-center justify-between transition-colors duration-200"
+          className="shrink-0 px-5 sm:px-6 py-4 border-t flex items-center justify-between gap-2 transition-colors duration-200"
           style={{
             background: isDark ? accent.bgDark : accent.bgLight,
             borderColor: isDark ? accent.borderDark : accent.borderLight,
