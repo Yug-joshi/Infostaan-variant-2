@@ -187,10 +187,18 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
 
   const handleApply = () => {
     if (isLaw3) {
-      setApplied({ ...pending });
-      setStep(5);
+      onClose();
+      if (onApplyFilters) {
+        onApplyFilters({
+          ...pending,
+          selectedRangeId: null,
+        });
+      } else if (onViewAll) {
+        onViewAll('law3');
+      }
       return;
     }
+
     if (onApplyFilters) {
       onApplyFilters(
         isEngineering && pending.selectedRangeId === 'all'
@@ -200,6 +208,14 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
     } else {
       setApplied({ ...pending });
       setStep(5);
+    }
+  };
+
+  const handleViewAllClick = () => {
+    const level = pending.educationLevel;
+    onClose(); // Always close the popup before navigating to a full page
+    if (onViewAll) {
+      onViewAll(level);
     }
   };
 
@@ -254,10 +270,10 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
   const filteredLawColleges = useMemo(() => {
     if (applied.educationLevel !== 'law3') return [];
 
-    const cityFilter = applied.region === 'All Mumbai' ? undefined : applied.region;
     const matches = filterLawColleges(LAW_CUTOFFS_2026, {
       category: applied.lawCategory || 'Open',
-      city: cityFilter,
+      region: applied.region,
+      percentile: appliedLawPercentile,
       query: applied.searchQuery || undefined,
     });
 
@@ -266,7 +282,7 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
       const bVal = getLawCutoffValue(b, applied.lawCategory || 'Open') ?? -1;
       return sortBy === 'Highest cutoff' ? bVal - aVal : aVal - bVal;
     });
-  }, [applied, sortBy]);
+  }, [applied, appliedLawPercentile, sortBy]);
 
   const displayedColleges = filteredColleges.slice(0, 60);
   const displayedLawColleges = filteredLawColleges.slice(0, 60);
@@ -1061,10 +1077,12 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
             {onViewAll && step < 5 && (
               <button
                 type="button"
-                onClick={() => onViewAll(pending.educationLevel)}
+                onClick={handleViewAllClick}
                 className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-white/70 dark:bg-[#162232] text-slate-700 dark:text-[#C5D3E3] border border-slate-200 dark:border-white/10 hover:bg-white dark:hover:bg-[#1c2b3f] text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
               >
-                <span className="hidden sm:inline">{isEngineering ? 'View All Engineering' : 'View All Cutoffs'}</span>
+                <span className="hidden sm:inline">
+                  {isEngineering ? 'View All Engineering' : isLaw3 ? 'View All Law Cutoffs' : 'View All Cutoffs'}
+                </span>
                 <span className="sm:hidden">View All</span>
               </button>
             )}
@@ -1117,8 +1135,12 @@ export const CutoffModal: React.FC<CutoffModalProps> = ({
                 className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-white text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer whitespace-nowrap"
                 style={{ background: accent.ctaBg }}
               >
-                <span className="hidden sm:inline">{isEngineering ? 'Find Colleges' : 'Apply Filters & View'}</span>
-                <span className="sm:hidden">{isEngineering ? 'Find Colleges' : 'Apply'}</span>
+                <span className="hidden sm:inline">
+                  {isEngineering ? 'Find Colleges' : isLaw3 ? 'View Law Cutoffs' : 'Apply Filters & View'}
+                </span>
+                <span className="sm:hidden">
+                  {isEngineering ? 'Find Colleges' : isLaw3 ? 'View Cutoffs' : 'Apply'}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             )}

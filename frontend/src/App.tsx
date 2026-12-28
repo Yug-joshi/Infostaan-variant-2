@@ -7,6 +7,7 @@ import { HomeScreen } from './components/HomeScreen';
 import { SearchResultsScreen } from './components/SearchResultsScreen';
 import { CategoryResultsPage } from './components/CategoryResultsPage';
 import { CollegeDetailScreen } from './components/CollegeDetailScreen';
+import { LawCutoffsPage } from './components/LawCutoffsPage';
 import { ShortlistScreen } from './components/ShortlistScreen';
 import { GuidanceScreen } from './components/GuidanceScreen';
 import { CareerRoadmapScreen } from './components/CareerRoadmapScreen';
@@ -129,7 +130,9 @@ export default function App() {
 
   const handleViewAllCutoffs = (educationLevel?: string) => {
     setIsCutoffOpen(false);
-    if (educationLevel === 'engineering') {
+    if (educationLevel === 'law3') {
+      navigate('/cutoffs/law-3yr');
+    } else if (educationLevel === 'engineering') {
       navigate('/cutoffs?educationLevel=engineering');
     } else {
       navigate('/cutoffs');
@@ -151,9 +154,29 @@ export default function App() {
     }
   };
 
-  const handleApplyCutoffFilters = (filters: { educationLevel?: string; selectedRangeId?: string | null; percentageExact?: string; stream?: string; branch?: string; region?: string; searchQuery?: string }) => {
+  const handleApplyCutoffFilters = (filters: {
+    educationLevel?: string;
+    selectedRangeId?: string | null;
+    percentageExact?: string;
+    stream?: string;
+    branch?: string;
+    region?: string;
+    searchQuery?: string;
+    lawCategory?: string;
+  }) => {
     setIsCutoffOpen(false);
     const params = new URLSearchParams();
+
+    if (filters.educationLevel === 'law3') {
+      if (filters.lawCategory) params.set('category', filters.lawCategory);
+      if (filters.percentageExact) params.set('percentile', filters.percentageExact);
+      if (filters.region && filters.region !== 'All Mumbai') params.set('region', filters.region);
+      if (filters.searchQuery) params.set('query', filters.searchQuery);
+      const queryString = params.toString();
+      navigate(`/cutoffs/law-3yr${queryString ? '?' + queryString : ''}`);
+      return;
+    }
+
     if (filters.educationLevel) params.set('educationLevel', filters.educationLevel);
     if (filters.selectedRangeId && filters.selectedRangeId !== 'all') {
       params.set('range', filters.selectedRangeId);
@@ -175,7 +198,6 @@ export default function App() {
   const logoRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    // 2-second branded loading screen.
     const timer = setTimeout(() => {
       setIsBooting(false);
     }, 1400);
@@ -203,6 +225,10 @@ export default function App() {
   };
 
   const handleSelectCollege = (collegeSlug: string) => {
+    if (collegeSlug.startsWith('mh-law-3yr-')) {
+      navigate(`/cutoffs/law-3yr?focus=${encodeURIComponent(collegeSlug)}`);
+      return;
+    }
     navigate(`/college/${collegeSlug}`);
   };
 
@@ -271,7 +297,6 @@ export default function App() {
   };
 
   const handleToggleSaveItem = (item: any) => {
-    // Determine if it's already saved by checking ID or collegeId
     const itemCollegeId = item.collegeSlug || item.collegeId;
     const isSaved = savedItems.some(
       (i) => i.id === item.id || (itemCollegeId && i.collegeId && i.collegeId === itemCollegeId)
@@ -348,10 +373,14 @@ export default function App() {
     setIsCompareOpen(true);
   };
 
+  const isLaw3Query = useMemo(() => {
+    const params = new URLSearchParams(location.search);
+    return params.get('educationLevel') === 'law3' || params.get('exam') === 'law3';
+  }, [location.search]);
+
   if (isBooting) {
     return (
       <div className="min-h-screen flex items-center justify-center font-sans transition-colors duration-200 bg-slate-100 dark:bg-[#070D18] relative overflow-hidden">
-        {/* Logo watermark — centered behind the text */}
         <img
           src={logoImg}
           alt=""
@@ -380,7 +409,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#0B111E] text-slate-900 dark:text-[#F8FAFC] flex flex-col font-sans transition-colors duration-200 selection:bg-amber-300/40 selection:text-slate-900">
-      {/* Toast Notification */}
       {toastState && (
         <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-[#141E2E] border border-slate-700 dark:border-amber-400/40 text-sm text-white dark:text-[#F8FAFC] shadow-xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
           {toastState.kind === 'success' && (
@@ -393,7 +421,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Primary Navigation Bar */}
       <Navbar
         savedCount={savedItems.length}
         onOpenSignIn={() => setIsSignInOpen(true)}
@@ -404,7 +431,6 @@ export default function App() {
         }}
       />
 
-      {/* Screen Views */}
       <div className="flex-1 flex flex-col">
         <Routes>
           <Route path="/" element={
@@ -475,16 +501,24 @@ export default function App() {
             />
           } />
 
+          <Route path="/cutoffs/law-3yr" element={
+            <LawCutoffsPage onSelectCollege={handleSelectCollege} />
+          } />
+
           <Route path="/cutoffs" element={
-            <SearchResultsScreen
-              defaultCategory="cutoffs"
-              onNavigate={(path) => navigate(path)}
-              onSelectCollege={handleSelectCollege}
-              savedItemIds={allSavedItemIds}
-              onOpenCutoff={() => setIsCutoffOpen(true)}
-              onSaveItem={handleToggleSaveItem}
-              onOpenSignIn={() => setIsSignInOpen(true)}
-            />
+            isLaw3Query ? (
+              <Navigate to={`/cutoffs/law-3yr${location.search}`} replace />
+            ) : (
+              <SearchResultsScreen
+                defaultCategory="cutoffs"
+                onNavigate={(path) => navigate(path)}
+                onSelectCollege={handleSelectCollege}
+                savedItemIds={allSavedItemIds}
+                onOpenCutoff={() => setIsCutoffOpen(true)}
+                onSaveItem={handleToggleSaveItem}
+                onOpenSignIn={() => setIsSignInOpen(true)}
+              />
+            )
           } />
 
           <Route path="/college/:slug" element={
@@ -574,7 +608,6 @@ export default function App() {
             />
           } />
 
-          {/* Legacy and unsupported route fallbacks */}
           <Route path="/pdfs" element={<Navigate to="/pdf-resources" replace />} />
           <Route path="/purchases" element={<Navigate to="/my-purchases" replace />} />
           <Route path="/guidance" element={<Navigate to="/help-me-decide" replace />} />
@@ -584,7 +617,6 @@ export default function App() {
         </Routes>
       </div>
 
-      {/* Mobile Navigation Drawer / Side Bar */}
       <MobileSidebar
         isOpen={isMobileSidebarOpen}
         onClose={() => setIsMobileSidebarOpen(false)}
@@ -604,7 +636,6 @@ export default function App() {
         onClose={handleCloseTimetableSidebar}
       />
 
-      {/* Side-by-Side Comparison Modal */}
       <CompareModal
         isOpen={isCompareOpen}
         onClose={() => setIsCompareOpen(false)}
@@ -612,7 +643,6 @@ export default function App() {
         defaultCollege2={compareColleges.col2}
       />
 
-      {/* Sign In / Preferences Modal */}
       <SignInModal
         isOpen={isSignInOpen}
         onClose={() => setIsSignInOpen(false)}
@@ -621,7 +651,6 @@ export default function App() {
         }}
       />
 
-      {/* Cutoff Modal */}
       <CutoffModal
         isOpen={isCutoffOpen}
         onClose={() => setIsCutoffOpen(false)}
@@ -630,7 +659,6 @@ export default function App() {
         onViewAll={handleViewAllCutoffs}
       />
 
-      {/* Classes Filter Wizard Modal */}
       <ClassesModal
         isOpen={isClassesOpen}
         onClose={() => setIsClassesOpen(false)}
@@ -642,7 +670,6 @@ export default function App() {
         }}
       />
 
-      {/* Data-driven Category Filter Modal (Colleges, Courses, Careers) */}
       <CategoryFilterModal
         isOpen={isCategoryFilterOpen}
         onClose={() => setIsCategoryFilterOpen(false)}
@@ -651,7 +678,6 @@ export default function App() {
         onViewAll={handleViewAllCategory}
       />
 
-      {/* Universal Calm Footer */}
       <Footer />
     </div>
   );
