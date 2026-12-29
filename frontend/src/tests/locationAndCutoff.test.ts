@@ -1,5 +1,6 @@
 import { ALL_SEARCH_RESULTS } from '../data/mockData';
 import { FYJC_CUTOFFS } from '../data/fyjcCutoffs';
+import { LAW_CUTOFFS_2026 } from '../data/cutoffs';
 import {
   CANONICAL_REGIONS,
   getCollegeRegion,
@@ -7,7 +8,11 @@ import {
   resolveItemCanonicalRegion,
   resolveCanonicalRegion,
   parseMultiValue,
+  buildLawSearchToken,
+  filterLawColleges,
+  getLawCutoffValue,
 } from '../lib/categoryFilters';
+import { buildLawSearchResults } from '../lib/searchEngine';
 import {
   getAllColleges,
   getCollegeCutoffGroup,
@@ -290,6 +295,50 @@ function runTests() {
     seenIds.add(c.id);
   }
   assert(!hasDuplicate, 'All colleges in unified listing have unique IDs');
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // PART 4: MH CET LAW (3-YEAR LLB) 2026 CUTOFF REGRESSION TESTS
+  // ───────────────────────────────────────────────────────────────────────────
+
+  console.log('\n--- 4. MH CET Law 3-Year 2026 Cutoff Checks ---');
+  const kcLaw = LAW_CUTOFFS_2026.find((c) => c.srNo === 3);
+  const glcLaw = LAW_CUTOFFS_2026.find((c) => c.srNo === 1);
+  const mgmLaw = LAW_CUTOFFS_2026.find((c) => c.srNo === 56);
+
+  assert(
+    Boolean(kcLaw) &&
+    getLawCutoffValue(kcLaw!, 'Open') === 98.44 &&
+    getLawCutoffValue(kcLaw!, 'SC') === null &&
+    getLawCutoffValue(kcLaw!, 'OBC') === null,
+    'KC Law College keeps Open cutoff (98.44) and returns null for missing SC/OBC cutoffs'
+  );
+
+  const eligibleForSc = filterLawColleges(LAW_CUTOFFS_2026, {
+    percentile: 99,
+    category: 'SC',
+  });
+  assert(
+    !eligibleForSc.some((c) => c.srNo === 3),
+    'KC Law College is excluded from SC eligibility even at 99 percentile'
+  );
+
+  assert(
+    Boolean(glcLaw) &&
+    getLawCutoffValue(glcLaw!, 'NT 1 (NT-B)') === 95.72 &&
+    getLawCutoffValue(glcLaw!, 'DT/VJ') === 94.49,
+    'GLC resolves NT 1 (NT-B) (95.72) and DT/VJ (94.49) cutoffs'
+  );
+
+  const mgmToken = mgmLaw ? buildLawSearchToken(mgmLaw) : '';
+  const lawSearchResults = buildLawSearchResults('MGM Law College');
+  assert(
+    Boolean(mgmLaw) &&
+    mgmLaw!.collegeName === 'MGM Law College (R2)' &&
+    !mgmToken.includes('(r2)') &&
+    mgmToken.includes('mgm law college') &&
+    lawSearchResults.some((r) => r.title === 'MGM Law College (R2)'),
+    'MGM Law College strips (R2) in search tokens while preserving display name'
+  );
 
   console.log(`\nResults: ${passed}/${total} tests passed.`);
   if (passed !== total) {

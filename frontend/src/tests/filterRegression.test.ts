@@ -1,10 +1,14 @@
 import { ALL_SEARCH_RESULTS } from '../data/mockData';
-import { searchInfostaan } from '../lib/searchEngine';
+import { LAW_CUTOFFS_2026 } from '../data/cutoffs';
+import { searchInfostaan, buildLawSearchResults } from '../lib/searchEngine';
 import {
   applyStreamFilter,
   applyLevelFilter,
   matchCourseDiscipline,
   matchItemLevel,
+  buildLawSearchToken,
+  filterLawColleges,
+  getLawCutoffValue,
 } from '../lib/categoryFilters';
 import { SearchResultItem } from '../types';
 
@@ -50,7 +54,7 @@ function runTests() {
   // Test 2: Relevant Data Science and IT records remain available
   assert(
     dsTitles.includes('B.Sc Data Science & Analytics') &&
-      dsTitles.includes('B.Sc Information Technology (B.Sc IT)'),
+    dsTitles.includes('B.Sc Information Technology (B.Sc IT)'),
     'Relevant Data Science and IT records (B.Sc Data Science & Analytics, B.Sc IT) remain available',
   );
   assert(dataScienceOnly.length === 2, 'Data Science & IT returns exactly 2 records');
@@ -76,7 +80,7 @@ function runTests() {
   );
   assert(
     !commTitles.includes('B.Sc Data Science & Analytics') &&
-      !commTitles.includes('B.A. in Multimedia & Mass Communication (BAMMC)'),
+    !commTitles.includes('B.A. in Multimedia & Mass Communication (BAMMC)'),
     'Commerce & Accounting excludes Data Science, IT, and BAMMC',
   );
 
@@ -85,13 +89,13 @@ function runTests() {
   const finTitles = financeResults.map((c) => c.title);
   assert(
     finTitles.includes('Bachelor of Financial Markets (BFM)') &&
-      finTitles.includes('Bachelor of Accounting & Finance (BAF)') &&
-      finTitles.includes('Bachelor of Banking & Insurance (BBI)'),
+    finTitles.includes('Bachelor of Accounting & Finance (BAF)') &&
+    finTitles.includes('Bachelor of Banking & Insurance (BBI)'),
     'Finance & Markets includes BFM, BAF, and BBI',
   );
   assert(
     !finTitles.includes('B.Sc Data Science & Analytics') &&
-      !finTitles.includes('B.Sc Information Technology (B.Sc IT)'),
+    !finTitles.includes('B.Sc Information Technology (B.Sc IT)'),
     'Finance & Markets excludes Data Science and IT',
   );
 
@@ -103,15 +107,11 @@ function runTests() {
     'Management & Leadership returns BMS exclusively',
   );
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Specific Audit of 6 Combinations (Step 4)
-  // ─────────────────────────────────────────────────────────────────────────
-
   // Combination A: Data Science & IT + All Levels
   const comboA = applyLevelFilter(applyStreamFilter(allCourses, 'Data Science & IT'), 'All Levels');
   assert(
     comboA.length === 2 &&
-      comboA.every((c) => ['B.Sc Data Science & Analytics', 'B.Sc Information Technology (B.Sc IT)'].includes(c.title)),
+    comboA.every((c) => ['B.Sc Data Science & Analytics', 'B.Sc Information Technology (B.Sc IT)'].includes(c.title)),
     'Combo A: Data Science & IT + All Levels returns exactly 2 records',
   );
 
@@ -133,7 +133,7 @@ function runTests() {
   const comboD = applyLevelFilter(applyStreamFilter(allCourses, 'Data Science & IT'), 'Undergraduate Degree');
   assert(
     comboD.length === 2 &&
-      comboD.every((c) => ['B.Sc Data Science & Analytics', 'B.Sc Information Technology (B.Sc IT)'].includes(c.title)),
+    comboD.every((c) => ['B.Sc Data Science & Analytics', 'B.Sc Information Technology (B.Sc IT)'].includes(c.title)),
     'Combo D: Data Science & IT + Undergraduate Degree returns exactly 2 records',
   );
 
@@ -219,9 +219,49 @@ function runTests() {
     'BAMMC metadata containing "Mithibai" does not falsely match Data Science & IT',
   );
 
+  // Test 12: MH CET Law (3-Year LLB) 2026 null exclusion, category lookups, and (R2) search tokens
+  const kcLaw = LAW_CUTOFFS_2026.find((c) => c.srNo === 3);
+  const glcLaw = LAW_CUTOFFS_2026.find((c) => c.srNo === 1);
+  const mgmLaw = LAW_CUTOFFS_2026.find((c) => c.srNo === 56);
+
+  assert(
+    Boolean(kcLaw) &&
+    getLawCutoffValue(kcLaw!, 'Open') === 98.44 &&
+    getLawCutoffValue(kcLaw!, 'SC') === null &&
+    getLawCutoffValue(kcLaw!, 'OBC') === null,
+    'KC Law College keeps Open cutoff (98.44) and returns null for missing SC/OBC cutoffs',
+  );
+
+  const eligibleForSc = filterLawColleges(LAW_CUTOFFS_2026, {
+    percentile: 99,
+    category: 'SC',
+  });
+  assert(
+    !eligibleForSc.some((c) => c.srNo === 3),
+    'KC Law College is excluded from SC eligibility even at 99 percentile',
+  );
+
+  assert(
+    Boolean(glcLaw) &&
+    getLawCutoffValue(glcLaw!, 'NT 1 (NT-B)') === 95.72 &&
+    getLawCutoffValue(glcLaw!, 'DT/VJ') === 94.49,
+    'GLC resolves NT 1 (NT-B) (95.72) and DT/VJ (94.49) cutoffs',
+  );
+
+  const mgmToken = mgmLaw ? buildLawSearchToken(mgmLaw) : '';
+  const lawSearchResults = buildLawSearchResults('MGM Law College');
+  assert(
+    Boolean(mgmLaw) &&
+    mgmLaw!.collegeName === 'MGM Law College (R2)' &&
+    !mgmToken.includes('(r2)') &&
+    mgmToken.includes('mgm law college') &&
+    lawSearchResults.some((r) => r.title === 'MGM Law College (R2)'),
+    'MGM Law College strips (R2) in search tokens while preserving display name',
+  );
+
   console.log(`\nResults: ${passed}/${total} tests passed.`);
   if (passed !== total) {
-    process.exit(1);
+    process.exitCode = 1;
   }
 }
 

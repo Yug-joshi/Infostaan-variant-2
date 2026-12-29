@@ -1,11 +1,55 @@
-import { SearchResultItem, CategoryType, PDFResource } from '../types';
+import { SearchResultItem, CategoryType, PDFResource, LawCutoffEntry } from '../types';
 import { ALL_SEARCH_RESULTS } from '../data/mockData';
 import { CLASSES, ClassData } from '../data/classes';
-import { CUTOFFS, CutoffMetadata } from '../data/cutoffs';
+import { CUTOFFS, LAW_CUTOFFS_2026 } from '../data/cutoffs';
 import { FYJC_CUTOFFS, FyjcCutoff } from '../data/fyjcCutoffs';
 import { INITIAL_PDF_RESOURCES } from '../data/pdfResources';
 import { MENTORS_DATA } from '../data/mentorsData';
 import { getAllColleges, formatCollegeTitle, getCollegeGroupingKey } from './collegeData';
+import { buildLawSearchToken, formatLawCutoff } from './lawCutoffs';
+
+export function buildLawSearchResults(
+  query: string,
+  colleges: LawCutoffEntry[] = LAW_CUTOFFS_2026
+): SearchResultItem[] {
+  const q = query.trim().toLowerCase();
+
+  return colleges
+    .filter((college) => {
+      if (!q) return true;
+      const haystack = `${buildLawSearchToken(college)} law llb mhcet cet ${college.year}`;
+      return haystack.includes(q);
+    })
+    .map((college) => ({
+      id: college.id,
+      category: 'cutoffs',
+      badgeCategory: 'Cutoff',
+      badgeSub: 'Law 3-Yr',
+      title: college.collegeName, // Keep "(R2)" / "(R3)" intact for display
+      subtitle: `${college.city} • Expected ${college.year}`,
+      meta: [
+        college.exam,
+        college.city,
+        `Open: ${formatLawCutoff(college.cutoffs.open)}`,
+      ],
+      whyRelevant: `Expected 2026 MH CET Law cutoff (${college.source})`,
+      tagColor: 'tertiary',
+      actionLabel: 'View Cutoffs',
+      sourceFile: 'data/lawCutoffs.json',
+      searchTerms: [
+        buildLawSearchToken(college),
+        college.collegeName.toLowerCase(),
+        'mh cet law',
+        '3 year llb',
+      ],
+      discipline: ['Law'],
+      qualificationLevel: 'UG / Graduate',
+      courseFamily: 'LLB',
+      exam: college.exam,
+      cutoffYear: college.year,
+      cutoffType: college.cutoffType,
+    }));
+}
 
 export const SITE_PAGES: SearchResultItem[] = [
   { id: 'page-colleges', category: 'pages', badgeCategory: 'Site Section', badgeSub: 'Explore', title: 'Colleges', subtitle: 'Browse Mumbai colleges and programs', meta: [], whyRelevant: 'Explore colleges', tagColor: 'primary', actionLabel: 'Browse Colleges', href: '/colleges', searchTerms: ['college', 'institution', 'admission'] },
@@ -164,8 +208,6 @@ export function searchInfostaan(
       ]);
     };
 
-    // When a query is present or in category-specific view, do not impose arbitrary slice limits.
-    // In empty 'all' mode, take a representative selection to avoid overwhelming initial memory.
     const rawClassMatches = CLASSES.filter(classFilter);
     const classesToInclude = (!q && normalizedCategory === 'all')
       ? rawClassMatches.slice(0, 30)
@@ -205,6 +247,7 @@ export function searchInfostaan(
         cutoff.documentTitle,
         cutoff.collegeName,
         cutoff.stream,
+        cutoff.exam,
         cutoff.description,
         cutoff.academicYear,
       ]);
@@ -218,25 +261,76 @@ export function searchInfostaan(
         badgeSub: cutoff.academicYear || '2025-26',
         title: cutoff.documentTitle,
         subtitle: cutoff.collegeName ? `${cutoff.collegeName} • ${cutoff.description || 'Official Document'}` : cutoff.description,
-        meta: [cutoff.stream || 'General', 'Official PDF Document'],
+        meta: [cutoff.stream || 'General', cutoff.exam || 'Official PDF Document'],
         whyRelevant: q ? `Matches your search for "${query}"` : 'Official admission data document',
         tagColor: 'tertiary',
         actionLabel: 'View Cutoff Document',
         collegeId: cutoff.collegeId,
         sourceFile: cutoff.sourceFile,
         slug: cutoff.slug,
+        exam: cutoff.exam,
+        cutoffType: cutoff.cutoffType,
       };
 
       const score = computeScore(
         cutoff.documentTitle,
-        [cutoff.collegeName, cutoff.stream, cutoff.description],
+        [cutoff.collegeName, cutoff.stream, cutoff.exam, cutoff.description],
         q,
         tokens
       );
-      results.push({ item, score: score + 10 }); // Cutoff documents matching query rank cleanly
+      results.push({ item, score: score + 10 });
     });
 
-    // B. FYJC Cutoffs (grouped deduplicated cutoff entries)
+    // B. MH CET Law (3-Year LLB) 2026 expected cutoffs
+    if (q || normalizedCategory === 'cutoffs') {
+      const lawMatches = LAW_CUTOFFS_2026.filter((college) => {
+        if (!q) return true;
+        const token = buildLawSearchToken(college);
+        return matchesQuery([
+          token,
+          college.collegeName,
+          college.city,
+          college.exam,
+          String(college.year),
+          'law',
+          'llb',
+          'mh cet law',
+        ]);
+      });
+
+      lawMatches.forEach((college) => {
+        const item: SearchResultItem = {
+          id: college.id,
+          category: 'cutoffs',
+          badgeCategory: 'Law Cutoff',
+          badgeSub: `Expected ${college.year}`,
+          title: college.collegeName,
+          subtitle: `${college.city} • Open: ${formatLawCutoff(college.cutoffs.open)}`,
+          meta: [college.exam, college.city, `Open: ${formatLawCutoff(college.cutoffs.open)}`],
+          whyRelevant: `Expected 2026 MH CET Law cutoff (${college.source})`,
+          tagColor: 'tertiary',
+          actionLabel: 'View Cutoffs',
+          sourceFile: 'data/lawCutoffs.json',
+          searchTerms: [buildLawSearchToken(college), college.collegeName.toLowerCase()],
+          discipline: ['Law'],
+          qualificationLevel: 'UG / Graduate',
+          courseFamily: 'LLB',
+          exam: college.exam,
+          cutoffYear: college.year,
+          cutoffType: college.cutoffType,
+        };
+
+        const score = computeScore(
+          buildLawSearchToken(college),
+          [college.collegeName, college.city, college.exam, String(college.year)],
+          q,
+          tokens
+        );
+        results.push({ item, score });
+      });
+    }
+
+    // C. FYJC Cutoffs (grouped deduplicated cutoff entries)
     if (q || normalizedCategory === 'cutoffs') {
       const fyjcMatches = FYJC_CUTOFFS.filter((c) => {
         if (!q) return true;
@@ -248,8 +342,6 @@ export function searchInfostaan(
         ]);
       });
 
-      // In universal 'all' search, group by collegeGroupingKey so a college search
-      // produces clean, distinct cutoff insights rather than hundreds of duplicate cards
       if (normalizedCategory === 'all' && q) {
         const grouped = new Map<string, FyjcCutoff[]>();
         for (const c of fyjcMatches) {
