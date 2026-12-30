@@ -1,0 +1,438 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-30T03:43:16.581301+00:00",
+    "totalPdfFiles": 17,
+    "totalPdfPages": 6961,
+    "missingReferencedCatalogPdfs": 8,
+    "outputDirectory": "backend/server/data/json/"
+  },
+  "pdfSources": [
+    {
+      "filename": "Cap round 1 Maharashtra .pdf",
+      "location": "backend/server/data/Cap round 1 Maharashtra .pdf",
+      "category": "Engineering CAP Round Cutoffs",
+      "academicYear": "2026-27",
+      "scope": "Maharashtra State-Wide (with isMumbai & isMMR flags)",
+      "pages": 1580,
+      "sizeBytes": 4258374,
+      "contentType": "text_and_structured_tables",
+      "extractionMethod": "pypdf_coordinate_layout_extraction",
+      "recordsExtracted": 35925,
+      "alreadyInOtherDataset": "Partially (lossy canonical subset in frontend/src/data/engineeringCutoffs.json)",
+      "outputJsonFiles": [
+        "backend/server/data/json/engineering-cutoffs.json",
+        "backend/server/data/json/engineering-colleges.json",
+        "backend/server/data/json/admission-categories.json",
+        "backend/server/data/json/admission-rounds.json"
+      ],
+      "status": "processed"
+    },
+    {
+      "filename": "Cap round 2 Maharashtra.pdf",
+      "location": "backend/server/data/Cap round 2 Maharashtra.pdf",
+      "category": "Engineering CAP Round Cutoffs",
+      "academicYear": "2026-27",
+      "scope": "Maharashtra State-Wide (with isMumbai & isMMR flags)",
+      "pages": 1540,
+      "sizeBytes": 4886602,
+      "contentType": "text_and_structured_tables",
+      "extractionMethod": "pypdf_coordinate_layout_extraction",
+      "recordsExtracted": 34336,
+      "alreadyInOtherDataset": "Partially (lossy canonical subset in frontend/src/data/engineeringCutoffs.json)",
+      "outputJsonFiles": [
+        "backend/server/data/json/engineering-cutoffs.json",
+        "backend/server/data/json/engineering-colleges.json",
+        "backend/server/data/json/admission-categories.json",
+        "backend/server/data/json/admission-rounds.json"
+      ],
+      "status": "processed"
+    },
+    {
+      "filename": "Cap round 3 Maharashtra.pdf",
+      "location": "backend/server/data/Cap round 3 Maharashtra.pdf",
+      "category": "Engineering CAP Round Cutoffs",
+      "academicYear": "2026-27",
+      "scope": "Maharashtra State-Wide (with isMumbai & isMMR flags)",
+      "pages": 1415,
+      "sizeBytes": 3719450,
+      "contentType": "text_and_structured_tables",
+      "extractionMethod": "pypdf_coordinate_layout_extraction",
+      "recordsExtracted": 19814,
+      "alreadyInOtherDataset": "Partially (lossy canonical subset in frontend/src/data/engineeringCutoffs.json)",
+      "outputJsonFiles": [
+        "backend/server/data/json/engineering-cutoffs.json",
+        "backend/server/data/json/engineering-colleges.json",
+        "backend/server/data/json/admission-categories.json",
+        "backend/server/data/json/admission-rounds.json"
+      ],
+      "status": "processed"
+    },
+    {
+      "filename": "Cap round 4 Maharashtra.pdf",
+      "location": "backend/server/data/Cap round 4 Maharashtra.pdf",
+      "category": "Engineering CAP Round Cutoffs",
+      "academicYear": "2026-27",
+      "scope": "Maharashtra State-Wide (with isMumbai & isMMR flags)",
+      "pages": 1275,
+      "sizeBytes": 3239980,
+      "contentType": "text_and_structured_tables",
+      "extractionMethod": "pypdf_coordinate_layout_extraction",
+      "recordsExtracted": 14740,
+      "alreadyInOtherDataset": "Partially (lossy canonical subset in frontend/src/data/engineeringCutoffs.json)",
+      "outputJsonFiles": [
+        "backend/server/data/json/engineering-cutoffs.json",
+        "backend/server/data/json/engineering-colleges.json",
+        "backend/server/data/json/admission-categories.json",
+        "backend/server/data/json/admission-rounds.json"
+      ],
+      "status": "processed"
+    },
+    {
+      "filename": "Arts (Mumbai).pdf",
+      "location": "frontend/public/pdfs/Arts (Mumbai).pdf",
+      "category": "FYJC Cutoff (Arts)",
+      "academicYear": null,
+      "scope": "Mumbai Division (MMR)",
+      "pages": 26,
+      "emptyTrailingPages": [
+        26
+      ],
+      "sizeBytes": 818357,
+      "contentType": "text_and_structured_tables",
+      "extractionMethod": "pypdf_text_row_regex + pdfplumber_table_fallback",
+      "recordsExtracted": 525,
+      "alreadyInOtherDataset": "Different schema: frontend/src/data/fyjcCutoffs.ts comes from external Excel files (11 categories, 2025-26), not these General-only PDFs.",
+      "outputJsonFiles": [
+        "backend/server/data/json/fyjc-cutoffs.json",
+        "backend/server/data/json/junior-colleges.json"
+      ],
+      "status": "processed"
+    },
+    {
+      "filename": "Commerce Mumbai1).pdf",
+      "location": "frontend/public/pdfs/Commerce Mumbai1).pdf",
+      "category": "FYJC Cutoff (Commerce)",
+      "academicYear": null,
+      "scope": "Mumbai Division (MMR)",
+      "pages": 63,
+      "emptyTrailingPages": [
+        63
+      ],
+      "sizeBytes": 1123046,
+      "contentType": "text_and_structured_tables",
+      "extractionMethod": "pypdf_text_row_regex + pdfplumber_table_fallback",
+      "recordsExtracted": 1175,
+      "alreadyInOtherDataset": "Different schema: frontend/src/data/fyjcCutoffs.ts comes from external Excel files (11 categories, 2025-26), not these General-only PDFs.",
+      "outputJsonFiles": [
+        "backend/server/data/json/fyjc-cutoffs.json",
+        "backend/server/data/json/junior-colleges.json"
+      ],
+      "status": "processed"
+    },
+    {
+      "filename": "Science (Mumbai).pdf",
+      "location": "frontend/public/pdfs/Science (Mumbai).pdf",
+      "category": "FYJC Cutoff (Science)",
+      "academicYear": null,
+      "scope": "Mumbai Division (MMR)",
+      "pages": 39,
+      "emptyTrailingPages": [
+        39
+      ],
+      "sizeBytes": 1110828,
+      "contentType": "text_and_structured_tables",
+      "extractionMethod": "pypdf_text_row_regex + pdfplumber_table_fallback",
+      "recordsExtracted": 912,
+      "alreadyInOtherDataset": "Different schema: frontend/src/data/fyjcCutoffs.ts comes from external Excel files (11 categories, 2025-26), not these General-only PDFs.",
+      "outputJsonFiles": [
+        "backend/server/data/json/fyjc-cutoffs.json",
+        "backend/server/data/json/junior-colleges.json"
+      ],
+      "status": "processed"
+    },
+    {
+      "filename": "Arts.pdf",
+      "location": "frontend/public/pdfs/Arts.pdf",
+      "category": "FYJC Cutoff (Arts)",
+      "academicYear": null,
+      "scope": "Maharashtra State-Wide",
+      "pages": 351,
+      "emptyTrailingPages": [
+        351
+      ],
+      "sizeBytes": 4876509,
+      "contentType": "text_and_structured_tables",
+      "extractionMethod": "pypdf_text_row_regex + pdfplumber_table_fallback",
+      "recordsExtracted": 5866,
+      "alreadyInOtherDataset": "Different schema: frontend/src/data/fyjcCutoffs.ts comes from external Excel files (11 categories, 2025-26), not these General-only PDFs.",
+      "outputJsonFiles": [
+        "backend/server/data/json/fyjc-cutoffs.json",
+        "backend/server/data/json/junior-colleges.json"
+      ],
+      "status": "processed"
+    },
+    {
+      "filename": "Commerce.pdf",
+      "location": "frontend/public/pdfs/Commerce.pdf",
+      "category": "FYJC Cutoff (Commerce)",
+      "academicYear": null,
+      "scope": "Maharashtra State-Wide",
+      "pages": 193,
+      "emptyTrailingPages": [
+        193
+      ],
+      "sizeBytes": 3009832,
+      "contentType": "text_and_structured_tables",
+      "extractionMethod": "pypdf_text_row_regex + pdfplumber_table_fallback",
+      "recordsExtracted": 3690,
+      "alreadyInOtherDataset": "Different schema: frontend/src/data/fyjcCutoffs.ts comes from external Excel files (11 categories, 2025-26), not these General-only PDFs.",
+      "outputJsonFiles": [
+        "backend/server/data/json/fyjc-cutoffs.json",
+        "backend/server/data/json/junior-colleges.json"
+      ],
+      "status": "processed"
+    },
+    {
+      "filename": "Science.pdf",
+      "location": "frontend/public/pdfs/Science.pdf",
+      "category": "FYJC Cutoff (Science)",
+      "academicYear": null,
+      "scope": "Maharashtra State-Wide",
+      "pages": 414,
+      "emptyTrailingPages": [
+        414
+      ],
+      "sizeBytes": 5872536,
+      "contentType": "text_and_structured_tables",
+      "extractionMethod": "pypdf_text_row_regex + pdfplumber_table_fallback",
+      "recordsExtracted": 7141,
+      "alreadyInOtherDataset": "Different schema: frontend/src/data/fyjcCutoffs.ts comes from external Excel files (11 categories, 2025-26), not these General-only PDFs.",
+      "outputJsonFiles": [
+        "backend/server/data/json/fyjc-cutoffs.json",
+        "backend/server/data/json/junior-colleges.json"
+      ],
+      "status": "processed"
+    },
+    {
+      "filename": "ACCA FPA Brochure.pdf",
+      "location": "backend/server/storage/private_pdfs/collab/ACCA FPA Brochure.pdf",
+      "category": "Professional Course Brochure (FPA Collaboration)",
+      "academicYear": null,
+      "scope": "India-wide / Global (Mumbai training centres included)",
+      "pages": 8,
+      "sizeBytes": 1113921,
+      "contentType": "image_only_scanned",
+      "extractionMethod": "visual_image_inspection",
+      "recordsExtracted": 1,
+      "alreadyInOtherDataset": "Summarized previously in frontend/src/data/professionalCourseBrochures.ts",
+      "outputJsonFiles": [
+        "backend/server/data/json/courses.json"
+      ],
+      "needsManualVerification": true,
+      "status": "processed"
+    },
+    {
+      "filename": "AI Certification in Business  & Finance - BFSI FPA Brochure.pdf",
+      "location": "backend/server/storage/private_pdfs/collab/AI Certification in Business  & Finance - BFSI FPA Brochure.pdf",
+      "category": "Professional Course Brochure (FPA Collaboration)",
+      "academicYear": null,
+      "scope": "India-wide / Global (Mumbai training centres included)",
+      "pages": 9,
+      "sizeBytes": 6962817,
+      "contentType": "text_and_graphics",
+      "extractionMethod": "pypdf_text_extraction",
+      "recordsExtracted": 1,
+      "alreadyInOtherDataset": "Summarized previously in frontend/src/data/professionalCourseBrochures.ts",
+      "outputJsonFiles": [
+        "backend/server/data/json/courses.json"
+      ],
+      "needsManualVerification": false,
+      "status": "processed"
+    },
+    {
+      "filename": "CFA FPA Brochure.pdf",
+      "location": "backend/server/storage/private_pdfs/collab/CFA FPA Brochure.pdf",
+      "category": "Professional Course Brochure (FPA Collaboration)",
+      "academicYear": null,
+      "scope": "India-wide / Global (Mumbai training centres included)",
+      "pages": 8,
+      "sizeBytes": 1130605,
+      "contentType": "image_only_scanned",
+      "extractionMethod": "visual_image_inspection",
+      "recordsExtracted": 1,
+      "alreadyInOtherDataset": "Summarized previously in frontend/src/data/professionalCourseBrochures.ts",
+      "outputJsonFiles": [
+        "backend/server/data/json/courses.json"
+      ],
+      "needsManualVerification": true,
+      "status": "processed"
+    },
+    {
+      "filename": "CFP Brochure 2026 FPA.pdf",
+      "location": "backend/server/storage/private_pdfs/collab/CFP Brochure 2026 FPA.pdf",
+      "category": "Professional Course Brochure (FPA Collaboration)",
+      "academicYear": "2026",
+      "scope": "India-wide / Global (Mumbai training centres included)",
+      "pages": 10,
+      "sizeBytes": 9852775,
+      "contentType": "text_and_graphics",
+      "extractionMethod": "pypdf_text_extraction",
+      "recordsExtracted": 1,
+      "alreadyInOtherDataset": "Summarized previously in frontend/src/data/professionalCourseBrochures.ts",
+      "outputJsonFiles": [
+        "backend/server/data/json/courses.json"
+      ],
+      "needsManualVerification": false,
+      "status": "processed"
+    },
+    {
+      "filename": "CMA (US)_Brochure_2026 FPA.pdf",
+      "location": "backend/server/storage/private_pdfs/collab/CMA (US)_Brochure_2026 FPA.pdf",
+      "category": "Professional Course Brochure (FPA Collaboration)",
+      "academicYear": "2026",
+      "scope": "India-wide / Global (Mumbai training centres included)",
+      "pages": 12,
+      "sizeBytes": 25713478,
+      "contentType": "text_and_graphics",
+      "extractionMethod": "pypdf_text_extraction",
+      "recordsExtracted": 1,
+      "alreadyInOtherDataset": "Summarized previously in frontend/src/data/professionalCourseBrochures.ts",
+      "outputJsonFiles": [
+        "backend/server/data/json/courses.json"
+      ],
+      "needsManualVerification": false,
+      "status": "processed"
+    },
+    {
+      "filename": "FMAA FPA Brochure.pdf",
+      "location": "backend/server/storage/private_pdfs/collab/FMAA FPA Brochure.pdf",
+      "category": "Professional Course Brochure (FPA Collaboration)",
+      "academicYear": null,
+      "scope": "India-wide / Global (Mumbai training centres included)",
+      "pages": 8,
+      "sizeBytes": 5010684,
+      "contentType": "text_and_graphics",
+      "extractionMethod": "pypdf_text_extraction_and_visual_check",
+      "recordsExtracted": 1,
+      "alreadyInOtherDataset": "Summarized previously in frontend/src/data/professionalCourseBrochures.ts",
+      "outputJsonFiles": [
+        "backend/server/data/json/courses.json"
+      ],
+      "needsManualVerification": false,
+      "status": "processed"
+    },
+    {
+      "filename": "IBOC_CISI FPA brochure.pdf",
+      "location": "backend/server/storage/private_pdfs/collab/IBOC_CISI FPA brochure.pdf",
+      "category": "Professional Course Brochure (FPA Collaboration)",
+      "academicYear": null,
+      "scope": "India-wide / Global (Mumbai training centres included)",
+      "pages": 10,
+      "sizeBytes": 4090365,
+      "contentType": "text_and_graphics",
+      "extractionMethod": "pypdf_text_extraction",
+      "recordsExtracted": 1,
+      "alreadyInOtherDataset": "Summarized previously in frontend/src/data/professionalCourseBrochures.ts",
+      "outputJsonFiles": [
+        "backend/server/data/json/courses.json"
+      ],
+      "needsManualVerification": false,
+      "status": "processed"
+    }
+  ],
+  "otherDataSources": [
+    {
+      "filename": "Intake capacity.xlsx",
+      "location": "backend/server/data/Intake capacity.xlsx",
+      "category": "Engineering Institute Intake Capacity",
+      "type": "excel",
+      "recordsExtracted": 387,
+      "outputJsonFiles": [
+        "backend/server/data/json/engineering-intake-capacity.json"
+      ],
+      "status": "processed"
+    },
+    {
+      "filename": "students list.xlsx",
+      "location": "frontend/src/assets/students list.xlsx",
+      "category": "Unrelated school student list (pre-primary)",
+      "type": "excel",
+      "status": "excluded_unrelated_pii",
+      "note": "Contains Shailendra Education Society Sr.Kg student list; not part of Infostaan education cutoff/course datasets."
+    },
+    {
+      "filename": "rzp-key.csv",
+      "location": "public/Courses-Colab/rzp-key.csv",
+      "category": "Razorpay credential file",
+      "type": "csv",
+      "status": "excluded_credentials",
+      "note": "Not read or migrated; payment configuration file."
+    },
+    {
+      "filename": "lawCutoffs.json",
+      "location": "frontend/src/data/lawCutoffs.json",
+      "category": "MH CET Law (3-Year LLB) Expected Cutoffs 2026",
+      "type": "existing_json",
+      "status": "already_json_retained",
+      "note": "No Law PDF exists in the repository; retained in place."
+    },
+    {
+      "filename": "classes.ts",
+      "location": "frontend/src/data/classes.ts",
+      "category": "Coaching Classes Directory",
+      "type": "existing_ts",
+      "status": "already_structured_excel_source_external",
+      "note": "Previously imported from external Excel file CLASSES LIST 1.xlsx (not present in repo)."
+    },
+    {
+      "filename": "fyjcCutoffs.ts",
+      "location": "frontend/src/data/fyjcCutoffs.ts",
+      "category": "FYJC Multi-Category Cutoffs (2025-26)",
+      "type": "existing_ts",
+      "status": "already_structured_excel_source_external",
+      "note": "Previously imported from external Excel files Arts/Commerce/Science %.xlsx (not present in repo)."
+    }
+  ],
+  "missingReferencedCatalogPdfs": [
+    {
+      "id": "pdf-fyjc-bk-notes",
+      "title": "FYJC Book Keeping & Accountancy (BK) Complete Revision Notes",
+      "referencedPath": "storage/private_pdfs/fyjc_bk_revision_notes.pdf"
+    },
+    {
+      "id": "pdf-fyjc-ocm-notes",
+      "title": "FYJC Organization of Commerce & Management (OCM) Key Points & Distinction Notes",
+      "referencedPath": "storage/private_pdfs/fyjc_ocm_revision_notes.pdf"
+    },
+    {
+      "id": "pdf-fyjc-economics-notes",
+      "title": "FYJC Economics Chapter-wise Master Revision Notes & Diagrams",
+      "referencedPath": "storage/private_pdfs/fyjc_economics_master_notes.pdf"
+    },
+    {
+      "id": "pdf-class-11-physics-notes",
+      "title": "Class 11 Science Physics: Formula Sheet & Derivations Revision Notes",
+      "referencedPath": "storage/private_pdfs/class_11_physics_notes.pdf"
+    },
+    {
+      "id": "pdf-class-11-chemistry-notes",
+      "title": "Class 11 Science Chemistry: Reactions, Equations & Organic Concept Notes",
+      "referencedPath": "storage/private_pdfs/class_11_chemistry_notes.pdf"
+    },
+    {
+      "id": "pdf-fyjc-sp-notes",
+      "title": "FYJC Secretarial Practice (SP) Board Exam Revision Notes & Formats",
+      "referencedPath": "storage/private_pdfs/fyjc_sp_revision_notes.pdf"
+    },
+    {
+      "id": "pdf-fyjc-maths-notes",
+      "title": "FYJC Mathematics & Statistics: Theorems, Formulas & Solved Step Notes",
+      "referencedPath": "storage/private_pdfs/fyjc_maths_notes.pdf"
+    },
+    {
+      "id": "pdf-fyjc-arts-notes",
+      "title": "FYJC Arts: Psychology & Sociology Conceptual Revision Notes",
+      "referencedPath": "storage/private_pdfs/fyjc_arts_notes.pdf"
+    }
+  ]
+}

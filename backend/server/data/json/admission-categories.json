@@ -1,0 +1,1367 @@
+{
+  "meta": {
+    "dataset": "admission-categories",
+    "totalEngineeringCategories": 97,
+    "note": "FYJC PDFs contain only the 'General' category."
+  },
+  "categories": [
+    {
+      "id": "cat-eng-defnt2s",
+      "code": "DEFNT2S",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-defnt3s",
+      "code": "DEFNT3S",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-defobcs",
+      "code": "DEFOBCS",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1741,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-defopens",
+      "code": "DEFOPENS",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 2777,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-defrnt1s",
+      "code": "DEFRNT1S",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 4,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-defrnt2s",
+      "code": "DEFRNT2S",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 33,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-defrnt3s",
+      "code": "DEFRNT3S",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 26,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-defrobcs",
+      "code": "DEFROBCS",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 317,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-defrscs",
+      "code": "DEFRSCS",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 23,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-defrsebcs",
+      "code": "DEFRSEBCS",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 188,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-defrsts",
+      "code": "DEFRSTS",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-defrvjs",
+      "code": "DEFRVJS",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 9,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-defscs",
+      "code": "DEFSCS",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 752,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-defsebcs",
+      "code": "DEFSEBCS",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 536,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-defsts",
+      "code": "DEFSTS",
+      "canonicalCategory": "DEF",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 3,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-ews",
+      "code": "EWS",
+      "canonicalCategory": "EWS",
+      "gender": null,
+      "quota": "Economically Weaker Section",
+      "dataset": "engineering_cap",
+      "occurrences": 3810,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gnt1h",
+      "code": "GNT1H",
+      "canonicalCategory": "VJNT",
+      "gender": "General",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 940,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gnt1o",
+      "code": "GNT1O",
+      "canonicalCategory": "VJNT",
+      "gender": "General",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 482,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gnt1s",
+      "code": "GNT1S",
+      "canonicalCategory": "VJNT",
+      "gender": "General",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1042,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gnt2h",
+      "code": "GNT2H",
+      "canonicalCategory": "VJNT",
+      "gender": "General",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 1284,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gnt2o",
+      "code": "GNT2O",
+      "canonicalCategory": "VJNT",
+      "gender": "General",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 734,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gnt2s",
+      "code": "GNT2S",
+      "canonicalCategory": "VJNT",
+      "gender": "General",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1274,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gnt3h",
+      "code": "GNT3H",
+      "canonicalCategory": "VJNT",
+      "gender": "General",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 839,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gnt3o",
+      "code": "GNT3O",
+      "canonicalCategory": "VJNT",
+      "gender": "General",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 430,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gnt3s",
+      "code": "GNT3S",
+      "canonicalCategory": "VJNT",
+      "gender": "General",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 961,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gobch",
+      "code": "GOBCH",
+      "canonicalCategory": "OBC",
+      "gender": "General",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 2979,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gobco",
+      "code": "GOBCO",
+      "canonicalCategory": "OBC",
+      "gender": "General",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 2411,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gobcs",
+      "code": "GOBCS",
+      "canonicalCategory": "OBC",
+      "gender": "General",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 2241,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gopenh",
+      "code": "GOPENH",
+      "canonicalCategory": "OPEN",
+      "gender": "General",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 4613,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gopeno",
+      "code": "GOPENO",
+      "canonicalCategory": "OPEN",
+      "gender": "General",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 4404,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gopens",
+      "code": "GOPENS",
+      "canonicalCategory": "OPEN",
+      "gender": "General",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 3653,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gsch",
+      "code": "GSCH",
+      "canonicalCategory": "SC",
+      "gender": "General",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 2567,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gsco",
+      "code": "GSCO",
+      "canonicalCategory": "SC",
+      "gender": "General",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 1942,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gscs",
+      "code": "GSCS",
+      "canonicalCategory": "SC",
+      "gender": "General",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 2037,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gsebch",
+      "code": "GSEBCH",
+      "canonicalCategory": "SEBC",
+      "gender": "General",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 2281,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gsebco",
+      "code": "GSEBCO",
+      "canonicalCategory": "SEBC",
+      "gender": "General",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 1767,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gsebcs",
+      "code": "GSEBCS",
+      "canonicalCategory": "SEBC",
+      "gender": "General",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1984,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gsth",
+      "code": "GSTH",
+      "canonicalCategory": "ST",
+      "gender": "General",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 1633,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gsto",
+      "code": "GSTO",
+      "canonicalCategory": "ST",
+      "gender": "General",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 1167,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gsts",
+      "code": "GSTS",
+      "canonicalCategory": "ST",
+      "gender": "General",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1652,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gvjh",
+      "code": "GVJH",
+      "canonicalCategory": "VJNT",
+      "gender": "General",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 1134,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gvjo",
+      "code": "GVJO",
+      "canonicalCategory": "VJNT",
+      "gender": "General",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 586,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-gvjs",
+      "code": "GVJS",
+      "canonicalCategory": "VJNT",
+      "gender": "General",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1200,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lnt1h",
+      "code": "LNT1H",
+      "canonicalCategory": "VJNT",
+      "gender": "Ladies",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 450,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lnt1o",
+      "code": "LNT1O",
+      "canonicalCategory": "VJNT",
+      "gender": "Ladies",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 223,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lnt1s",
+      "code": "LNT1S",
+      "canonicalCategory": "VJNT",
+      "gender": "Ladies",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 580,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lnt2h",
+      "code": "LNT2H",
+      "canonicalCategory": "VJNT",
+      "gender": "Ladies",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 651,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lnt2o",
+      "code": "LNT2O",
+      "canonicalCategory": "VJNT",
+      "gender": "Ladies",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 313,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lnt2s",
+      "code": "LNT2S",
+      "canonicalCategory": "VJNT",
+      "gender": "Ladies",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 843,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lnt3h",
+      "code": "LNT3H",
+      "canonicalCategory": "VJNT",
+      "gender": "Ladies",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 411,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lnt3o",
+      "code": "LNT3O",
+      "canonicalCategory": "VJNT",
+      "gender": "Ladies",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 172,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lnt3s",
+      "code": "LNT3S",
+      "canonicalCategory": "VJNT",
+      "gender": "Ladies",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 500,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lobch",
+      "code": "LOBCH",
+      "canonicalCategory": "OBC",
+      "gender": "Ladies",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 2284,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lobco",
+      "code": "LOBCO",
+      "canonicalCategory": "OBC",
+      "gender": "Ladies",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 1475,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lobcs",
+      "code": "LOBCS",
+      "canonicalCategory": "OBC",
+      "gender": "Ladies",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1853,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lopenh",
+      "code": "LOPENH",
+      "canonicalCategory": "LOPEN",
+      "gender": "Ladies",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 3851,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lopeno",
+      "code": "LOPENO",
+      "canonicalCategory": "LOPEN",
+      "gender": "Ladies",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 3255,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lopens",
+      "code": "LOPENS",
+      "canonicalCategory": "LOPEN",
+      "gender": "Ladies",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 3241,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lsch",
+      "code": "LSCH",
+      "canonicalCategory": "SC",
+      "gender": "Ladies",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 1701,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lsco",
+      "code": "LSCO",
+      "canonicalCategory": "SC",
+      "gender": "Ladies",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 1017,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lscs",
+      "code": "LSCS",
+      "canonicalCategory": "SC",
+      "gender": "Ladies",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1625,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lsebch",
+      "code": "LSEBCH",
+      "canonicalCategory": "SEBC",
+      "gender": "Ladies",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 1547,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lsebco",
+      "code": "LSEBCO",
+      "canonicalCategory": "SEBC",
+      "gender": "Ladies",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 839,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lsebcs",
+      "code": "LSEBCS",
+      "canonicalCategory": "SEBC",
+      "gender": "Ladies",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1523,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lsth",
+      "code": "LSTH",
+      "canonicalCategory": "ST",
+      "gender": "Ladies",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 982,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lsto",
+      "code": "LSTO",
+      "canonicalCategory": "ST",
+      "gender": "Ladies",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 537,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lsts",
+      "code": "LSTS",
+      "canonicalCategory": "ST",
+      "gender": "Ladies",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1182,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lvjh",
+      "code": "LVJH",
+      "canonicalCategory": "VJNT",
+      "gender": "Ladies",
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 566,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lvjo",
+      "code": "LVJO",
+      "canonicalCategory": "VJNT",
+      "gender": "Ladies",
+      "quota": "Other than Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 287,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-lvjs",
+      "code": "LVJS",
+      "canonicalCategory": "VJNT",
+      "gender": "Ladies",
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 746,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-mi",
+      "code": "MI",
+      "canonicalCategory": "MI",
+      "gender": null,
+      "quota": "Minority",
+      "dataset": "engineering_cap",
+      "occurrences": 1581,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-orphani",
+      "code": "ORPHANI",
+      "canonicalCategory": "ORPHAN",
+      "gender": null,
+      "quota": "Orphan",
+      "dataset": "engineering_cap",
+      "occurrences": 869,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-orphann",
+      "code": "ORPHANN",
+      "canonicalCategory": "ORPHAN",
+      "gender": null,
+      "quota": "Orphan",
+      "dataset": "engineering_cap",
+      "occurrences": 869,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdnt2s",
+      "code": "PWDNT2S",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdnt3s",
+      "code": "PWDNT3S",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdobch",
+      "code": "PWDOBCH",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 849,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdobcs",
+      "code": "PWDOBCS",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 765,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdopenh",
+      "code": "PWDOPENH",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 1390,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdopens",
+      "code": "PWDOPENS",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 1175,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdrnt1s",
+      "code": "PWDRNT1S",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 9,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdrnt2s",
+      "code": "PWDRNT2S",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 4,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdrnt3s",
+      "code": "PWDRNT3S",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 3,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdrobch",
+      "code": "PWDROBCH",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 13,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdrobcs",
+      "code": "PWDROBCS",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 97,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdrsch",
+      "code": "PWDRSCH",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 2,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdrscs",
+      "code": "PWDRSCS",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 11,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdrsebch",
+      "code": "PWDRSEBCH",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 2,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdrsebcs",
+      "code": "PWDRSEBCS",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 11,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdrsth",
+      "code": "PWDRSTH",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 2,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdrsts",
+      "code": "PWDRSTS",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 4,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdrvjs",
+      "code": "PWDRVJS",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 7,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdsch",
+      "code": "PWDSCH",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 302,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdscs",
+      "code": "PWDSCS",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 457,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdsebch",
+      "code": "PWDSEBCH",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "Home University",
+      "dataset": "engineering_cap",
+      "occurrences": 210,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdsebcs",
+      "code": "PWDSEBCS",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 309,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-pwdsts",
+      "code": "PWDSTS",
+      "canonicalCategory": "PWD",
+      "gender": null,
+      "quota": "State Level",
+      "dataset": "engineering_cap",
+      "occurrences": 2,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    },
+    {
+      "id": "cat-eng-tfws",
+      "code": "TFWS",
+      "canonicalCategory": "TFWS",
+      "gender": null,
+      "quota": "Tuition Fee Waiver Scheme",
+      "dataset": "engineering_cap",
+      "occurrences": 4757,
+      "source": {
+        "file": "Cap round 1-4 Maharashtra.pdf",
+        "page": 2,
+        "legend": "Starting character G-General, L-Ladies, End character H-Home University, O-Other than Home University, S-State Level, AI-All India Seat."
+      }
+    }
+  ]
+}

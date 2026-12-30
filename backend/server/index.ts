@@ -6,6 +6,7 @@ import adminRoutes from './routes/adminRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import inquiryRoutes from './routes/inquiryRoutes.js';
+import datasetRoutes from './routes/datasetRoutes.js';
 import { serveCoverImageHandler } from './controllers/publicPdfController.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -57,6 +58,9 @@ app.use('/api/payments', paymentRoutes);
 
 // Public course inquiries are validated and appended to the configured Google Sheet.
 app.use('/api/inquiries', inquiryRoutes);
+
+// Structured JSON datasets migrated from source PDFs (server-side filtering & pagination)
+app.use('/api/data', datasetRoutes);
 
 // 404 handler for undefined API routes
 app.use('/api/*', (_req: Request, res: Response) => {

@@ -317,10 +317,10 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
         searchPlaceholder: 'Search engineering college, DTE code, branch, or city...',
         discoverySections: [
           {
-            id: 'region',
-            label: 'Region / Scope',
-            desc: 'Select All Maharashtra, All Mumbai (MMR), or up to 3 regions',
-            options: ENGINEERING_SIDEBAR_REGIONS,
+            id: 'capRound',
+            label: 'CAP Round',
+            desc: 'Maharashtra CAP admission round',
+            options: ENGINEERING_CAP_ROUNDS,
           },
           {
             id: 'branch',
@@ -329,16 +329,16 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
             options: ENGINEERING_BRANCH_GROUPS,
           },
           {
-            id: 'range',
-            label: 'Percentile Range',
-            desc: 'MHT-CET / CAP percentile bracket',
-            options: ENGINEERING_PERCENTILE_RANGES.map((r) => r.label),
+            id: 'region',
+            label: 'Region / Scope',
+            desc: 'Select All Maharashtra, All Mumbai (MMR), or up to 3 regions',
+            options: ENGINEERING_SIDEBAR_REGIONS,
           },
           {
-            id: 'capRound',
-            label: 'CAP Round',
-            desc: 'Extra filter — Maharashtra CAP admission round',
-            options: ENGINEERING_CAP_ROUNDS,
+            id: 'range',
+            label: 'Percentile Range',
+            desc: 'Extra filter — MHT-CET / CAP percentile bracket',
+            options: ENGINEERING_PERCENTILE_RANGES.map((r) => r.label),
           },
           {
             id: 'seatCategory',
@@ -764,7 +764,7 @@ export const ResultFilterDrawer: React.FC<ResultFilterDrawerProps> = ({
                       (r) => r !== 'All Maharashtra' && r !== 'All Mumbai (MMR)' && r !== 'All Mumbai'
                     )
                   : [];
-              const showExtraDivider = isEngineeringCutoffs && section.id === 'capRound';
+              const showExtraDivider = isEngineeringCutoffs && section.id === 'range';
               return (
                 <React.Fragment key={section.id}>
                   {showExtraDivider && (

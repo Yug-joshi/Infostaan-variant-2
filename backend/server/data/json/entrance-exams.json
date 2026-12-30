@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "dataset": "entrance-exams",
+    "totalExams": 2
+  },
+  "exams": [
+    {
+      "id": "exam-mht-cet-eng",
+      "examName": "MHT-CET",
+      "fullName": "Maharashtra Health and Technical Common Entrance Test (Engineering & Technology)",
+      "level": "State (Maharashtra)",
+      "conductingBody": "State Common Entrance Test Cell, Government of Maharashtra",
+      "academicYear": "2026-27",
+      "scoreType": "percentile_and_merit_rank",
+      "sourceType": "pdf",
+      "source": {
+        "files": [
+          "Cap round 1 Maharashtra .pdf",
+          "Cap round 2 Maharashtra.pdf",
+          "Cap round 3 Maharashtra.pdf",
+          "Cap round 4 Maharashtra.pdf"
+        ],
+        "page": 1
+      }
+    },
+    {
+      "id": "exam-mh-cet-law-3yr",
+      "examName": "MH CET Law (3-Year LLB)",
+      "fullName": "Maharashtra Common Entrance Test for 3-Year LLB",
+      "level": "State (Maharashtra)",
+      "conductingBody": "State Common Entrance Test Cell, Government of Maharashtra",
+      "academicYear": "2026",
+      "scoreType": "expected_percentile",
+      "sourceType": "existing_json",
+      "source": {
+        "files": [
+          "frontend/src/data/lawCutoffs.json"
+        ],
+        "note": "No Law PDF exists in the repository; retained from existing curated JSON dataset."
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "dataset": "admission-rounds",
+    "academicYear": "2026-27",
+    "totalRounds": 4
+  },
+  "rounds": [
+    {
+      "id": "round-eng-cap-1",
+      "roundNumber": 1,
+      "admissionRound": "CAP Round I",
+      "academicYear": "2026-27",
+      "exam": "MHT-CET",
+      "stagesObserved": [
+        "I",
+        "II"
+      ],
+      "stageCounts": {
+        "I": 35178,
+        "II": 747
+      },
+      "recordCount": 35925,
+      "source": {
+        "file": "Cap round 1 Maharashtra .pdf",
+        "pages": 1580
+      }
+    },
+    {
+      "id": "round-eng-cap-2",
+      "roundNumber": 2,
+      "admissionRound": "CAP Round II",
+      "academicYear": "2026-27",
+      "exam": "MHT-CET",
+      "stagesObserved": [
+        "I",
+        "I-Non",
+        "II",
+        "MH",
+        "VII"
+      ],
+      "stageCounts": {
+        "I": 23227,
+        "I-Non": 4904,
+        "II": 372,
+        "MH": 230,
+        "VII": 5603
+      },
+      "recordCount": 34336,
+      "source": {
+        "file": "Cap round 2 Maharashtra.pdf",
+        "pages": 1540
+      }
+    },
+    {
+      "id": "round-eng-cap-3",
+      "roundNumber": 3,
+      "admissionRound": "CAP Round III",
+      "academicYear": "2026-27",
+      "exam": "MHT-CET",
+      "stagesObserved": [
+        "I",
+        "I-Non",
+        "II",
+        "MH",
+        "PWD",
+        "VII"
+      ],
+      "stageCounts": {
+        "I": 15065,
+        "I-Non": 1788,
+        "II": 291,
+        "MH": 212,
+        "PWD": 1,
+        "VII": 2457
+      },
+      "recordCount": 19814,
+      "source": {
+        "file": "Cap round 3 Maharashtra.pdf",
+        "pages": 1415
+      }
+    },
+    {
+      "id": "round-eng-cap-4",
+      "roundNumber": 4,
+      "admissionRound": "CAP Round IV",
+      "academicYear": "2026-27",
+      "exam": "MHT-CET",
+      "stagesObserved": [
+        "I",
+        "I-Non",
+        "II",
+        "MH",
+        "VII"
+      ],
+      "stageCounts": {
+        "I": 11276,
+        "I-Non": 1110,
+        "II": 225,
+        "MH": 217,
+        "VII": 1912
+      },
+      "recordCount": 14740,
+      "source": {
+        "file": "Cap round 4 Maharashtra.pdf",
+        "pages": 1275
+      }
+    }
+  ]
+}

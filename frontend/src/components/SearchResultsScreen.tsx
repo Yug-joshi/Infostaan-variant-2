@@ -356,9 +356,17 @@ export const SearchResultsScreen: React.FC<SearchResultsScreenProps> = ({
         };
       });
 
-      return Array.from(
+      const dedupedCutoffs = Array.from(
         new Map(mappedCutoffs.map((entry) => [entry.id, entry])).values()
       );
+
+      if (sortParam === 'name_asc') {
+        dedupedCutoffs.sort((a, b) =>
+          a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
+        );
+      }
+
+      return dedupedCutoffs;
     }
 
     let raw = searchInfostaan(query, activeCategory, pdfResources);
