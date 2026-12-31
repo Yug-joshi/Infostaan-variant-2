@@ -16,6 +16,7 @@
     "lint": "npm run lint --workspace frontend"
   },
   "devDependencies": {
+    "@types/qrcode": "^1.5.6",
     "xlsx": "^0.18.5"
   }
 }
