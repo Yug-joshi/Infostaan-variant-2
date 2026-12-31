@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -7,7 +7,9 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { MENTORS_DATA, Mentor } from '../data/mentorsData';
-import { MentorBookingCard } from './MentorBookingCard';
+import { MentorBookingCard, type MentorBookingPayload } from './MentorBookingCard';
+
+export const MENTOR_BOOKING_STORAGE_KEY = 'infostaan_pending_mentor_booking_v1';
 
 interface MentorDetailScreenProps {
   onNavigate: (path: string) => void;
@@ -20,44 +22,31 @@ export const MentorDetailScreen: React.FC<MentorDetailScreenProps> = ({ onNaviga
   const mentor: Mentor =
     MENTORS_DATA.find((m) => m.id === id) || MENTORS_DATA[0];
 
-  const [bookedSlot, setBookedSlot] = useState<string>('');
-  const [showToast, setShowToast] = useState(false);
-
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    setShowToast(false);
-    setBookedSlot('');
   }, [id, mentor]);
 
-  const handleBooking = (slot: string) => {
-    setBookedSlot(slot);
-    setShowToast(true);
-    setTimeout(() => {
-      setShowToast(false);
-    }, 4000);
+  const handleBooking = (booking: MentorBookingPayload) => {
+    try {
+      sessionStorage.setItem(MENTOR_BOOKING_STORAGE_KEY, JSON.stringify(booking));
+    } catch {
+      // Fall back to router state if sessionStorage is unavailable
+    }
+
+    navigate('/checkout?type=mentor', {
+      state: { mentorBooking: booking },
+    });
   };
 
   return (
     <main className="w-full pt-20 sm:pt-24 pb-20 bg-slate-50 dark:bg-[#070D18] min-h-screen text-slate-900 dark:text-[#F4F7FB] transition-colors duration-200">
-      {/* Toast Notification */}
-      {showToast && (
-        <div className="fixed top-24 left-1/2 -translate-x-1/2 z-50 px-6 py-3.5 rounded-2xl bg-slate-900 dark:bg-[#1a202b] text-white shadow-2xl border border-emerald-500/40 flex items-center gap-3 animate-fade-in">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <div>
-            <p className="text-sm font-bold">Session Confirmed!</p>
-            <p className="text-xs text-slate-300">
-              One on One session booked with {mentor.name} ({bookedSlot}).
-            </p>
-          </div>
-        </div>
-      )}
-
       <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Top Back Navigation */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-8 gap-3">
           <button
-            onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#0D1828] text-slate-700 dark:text-[#A9B8CA] border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-[#161c27] text-xs sm:text-sm font-bold transition-all"
+            type="button"
+            onClick={() => onNavigate('/dashboard')}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#0D1828] text-slate-700 dark:text-[#A9B8CA] border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-[#161c27] text-xs sm:text-sm font-bold transition-all cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Mentors</span>
@@ -73,7 +62,6 @@ export const MentorDetailScreen: React.FC<MentorDetailScreenProps> = ({ onNaviga
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 text-left">
           {/* Left 2 Cols: Mentor Details */}
           <div className="lg:col-span-2 space-y-8">
-            {/* Mentor Profile Hero Card */}
             <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#0D1828] border border-slate-200 dark:border-white/10 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-6">
               <div className="relative shrink-0">
                 <img
@@ -104,7 +92,6 @@ export const MentorDetailScreen: React.FC<MentorDetailScreenProps> = ({ onNaviga
               </div>
             </div>
 
-            {/* About Mentor */}
             <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#0D1828] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
               <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-[#F4F7FB]">
                 About {mentor.name}
@@ -114,7 +101,6 @@ export const MentorDetailScreen: React.FC<MentorDetailScreenProps> = ({ onNaviga
               </p>
             </div>
 
-            {/* What you will get */}
             <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#0D1828] border border-slate-200 dark:border-white/10 shadow-sm space-y-5">
               <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-[#F4F7FB]">
                 What You Will Get in 1:1 Session
@@ -136,7 +122,7 @@ export const MentorDetailScreen: React.FC<MentorDetailScreenProps> = ({ onNaviga
             </div>
           </div>
 
-          {/* Right 1 Col: Universal Booking Card */}
+          {/* Right 1 Col: Booking Card */}
           <div className="space-y-6">
             <MentorBookingCard mentor={mentor} onBookSession={handleBooking} />
           </div>

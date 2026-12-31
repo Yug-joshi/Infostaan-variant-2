@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
-import { ScreenType, ShortlistItem } from './types';
+import { ShortlistItem } from './types';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomeScreen } from './components/HomeScreen';
@@ -13,6 +14,7 @@ import { GuidanceScreen } from './components/GuidanceScreen';
 import { CareerRoadmapScreen } from './components/CareerRoadmapScreen';
 import { ConnectScreen } from './components/ConnectScreen';
 import { MentorDetailScreen } from './components/MentorDetailScreen';
+import { ProfileScreen } from './components/ProfileScreen';
 import { CompareModal } from './components/CompareModal';
 import { SignInModal } from './components/SignInModal';
 import { CutoffModal } from './components/CutoffModal';
@@ -21,10 +23,8 @@ import { CategoryFilterModal, FilterCategoryType } from './components/CategoryFi
 import { MobileSidebar } from './components/MobileSidebar';
 import { TimetableSidebar } from './components/TimetableSidebar';
 import type { TimetableLabel } from './components/TimetableSidebar';
-import { PencilLoader } from './components/PencilLoader';
 import { Check } from 'lucide-react';
 import logoImg from './assets/logo.png';
-import gsap from 'gsap';
 import { MascotArt } from './components/MascotArt';
 import ClassDetailScreen from './components/ClassDetailScreen';
 import { PDFResource } from './types';
@@ -36,10 +36,45 @@ import { MyPurchasesScreen } from './components/purchases/MyPurchasesScreen';
 
 const TIMETABLE_DISMISSED_KEY = 'infostaan_timetable_notice_dismissed_v2';
 
-export default function App() {
+const ProtectedRoute: React.FC<{
+  reason: string;
+  children: React.ReactElement;
+}> = ({ reason, children }) => {
+  const { isAuthenticated, openSignIn } = useAuth();
+  const location = useLocation();
+  const promptedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isAuthenticated && !promptedRef.current) {
+      promptedRef.current = true;
+      openSignIn(reason, {
+        type: 'navigate',
+        path: `${location.pathname}${location.search}`,
+      });
+    }
+    if (isAuthenticated) {
+      promptedRef.current = false;
+    }
+  }, [isAuthenticated, openSignIn, reason, location.pathname, location.search]);
+
+  if (!isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+};
+
+function AppShell() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [selectedCollegeId, setSelectedCollegeId] = useState<string>('mithibai');
+  const {
+    isAuthenticated,
+    isSignInOpen,
+    openSignIn,
+    closeSignIn,
+    guardAction,
+  } = useAuth();
+
   const [savedItems, setSavedItems] = useState<ShortlistItem[]>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -63,13 +98,15 @@ export default function App() {
     }
   }, [savedItems]);
 
-  const allSavedItemIds = useMemo(() => savedItems.flatMap((i) => [i.id, i.collegeId || '']).filter(Boolean), [savedItems]);
+  const allSavedItemIds = useMemo(
+    () => savedItems.flatMap((i) => [i.id, i.collegeId || '']).filter(Boolean),
+    [savedItems]
+  );
   const [isCompareOpen, setIsCompareOpen] = useState<boolean>(false);
   const [compareColleges, setCompareColleges] = useState<{ col1: string; col2: string }>({
     col1: 'mithibai',
     col2: 'hr-college',
   });
-  const [isSignInOpen, setIsSignInOpen] = useState<boolean>(false);
   const [isCutoffOpen, setIsCutoffOpen] = useState<boolean>(false);
   const [isClassesOpen, setIsClassesOpen] = useState<boolean>(false);
   const [isCategoryFilterOpen, setIsCategoryFilterOpen] = useState<boolean>(false);
@@ -86,6 +123,24 @@ export default function App() {
   const [selectedTimetable, setSelectedTimetable] = useState<TimetableLabel>('SSC');
   const [toastState, setToastState] = useState<{ message: string; kind: 'success' | 'info' } | null>(null);
   const [isBooting, setIsBooting] = useState<boolean>(true);
+
+  const showToast = useCallback((message: string, kind: 'success' | 'info' = 'info') => {
+    setToastState({ message, kind });
+    setTimeout(() => {
+      setToastState(null);
+    }, 2800);
+  }, []);
+
+  const handleGuardedNavigate = useCallback(
+    (path: string, reason: string) => {
+      const normalized = path.startsWith('/') ? path : `/${path}`;
+      guardAction(reason, {
+        type: 'callback',
+        run: () => navigate(normalized),
+      });
+    },
+    [guardAction, navigate]
+  );
 
   const handleOpenCategoryFilter = (cat: FilterCategoryType) => {
     setActiveCategoryFilter(cat);
@@ -110,14 +165,9 @@ export default function App() {
       }
     });
     const queryString = params.toString();
-    if (queryString) {
-      navigate(`/${cat}?${queryString}`);
-    } else {
-      navigate(`/${cat}`);
-    }
+    navigate(queryString ? `/${cat}?${queryString}` : `/${cat}`);
   };
 
-  // View All — navigates to category route with no filter params
   const handleViewAllCategory = (cat: FilterCategoryType) => {
     setIsCategoryFilterOpen(false);
     navigate(`/${cat}`);
@@ -139,19 +189,22 @@ export default function App() {
     }
   };
 
-  const handleApplyClassesFilters = (filters: { interest?: string; region?: string; specialization?: string; searchQuery?: string }) => {
+  const handleApplyClassesFilters = (filters: {
+    interest?: string;
+    region?: string;
+    specialization?: string;
+    searchQuery?: string;
+  }) => {
     setIsClassesOpen(false);
     const params = new URLSearchParams();
     if (filters.interest && !filters.interest.startsWith('All')) params.set('interest', filters.interest);
     if (filters.region && !filters.region.startsWith('All')) params.set('region', filters.region);
-    if (filters.specialization && !filters.specialization.startsWith('All')) params.set('specialization', filters.specialization);
+    if (filters.specialization && !filters.specialization.startsWith('All')) {
+      params.set('specialization', filters.specialization);
+    }
     if (filters.searchQuery) params.set('query', filters.searchQuery);
     const queryString = params.toString();
-    if (queryString) {
-      navigate(`/classes?${queryString}`);
-    } else {
-      navigate(`/classes`);
-    }
+    navigate(queryString ? `/classes?${queryString}` : '/classes');
   };
 
   const handleApplyCutoffFilters = (filters: {
@@ -195,22 +248,13 @@ export default function App() {
     const queryString = params.toString();
     navigate(`/cutoffs${queryString ? '?' + queryString : ''}`);
   };
-  const logoRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsBooting(false);
     }, 1400);
-
     return () => clearTimeout(timer);
   }, []);
-
-  const showToast = (message: string, kind: 'success' | 'info' = 'info') => {
-    setToastState({ message, kind });
-    setTimeout(() => {
-      setToastState(null);
-    }, 2800);
-  };
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -232,9 +276,7 @@ export default function App() {
     navigate(`/college/${collegeSlug}`);
   };
 
-  const isCollegeSaved = (id: string) => {
-    return savedItems.some((item) => item.collegeId === id);
-  };
+  const isCollegeSaved = (id: string) => savedItems.some((item) => item.collegeId === id);
 
   const handleToggleSaveCollege = (id: string) => {
     if (isCollegeSaved(id)) {
@@ -313,7 +355,13 @@ export default function App() {
       const isCollege = item.category === 'colleges' || item.category === 'cutoffs';
       const newItem: ShortlistItem = {
         id: item.id,
-        category: isCollege ? 'college' : item.category === 'courses' ? 'course' : item.category === 'classes' ? 'class' : 'career',
+        category: isCollege
+          ? 'college'
+          : item.category === 'courses'
+            ? 'course'
+            : item.category === 'classes'
+              ? 'class'
+              : 'career',
         title: item.title,
         regionBadge: item.badgeSub || 'Mumbai',
         badgeType: item.badgeCategory || (isCollege ? 'COLLEGE' : 'INFO'),
@@ -329,9 +377,8 @@ export default function App() {
     }
   };
 
-  const isPdfSaved = (pdfId: string) => {
-    return savedItems.some((i) => i.id === `pdf-${pdfId}` || i.pdfId === pdfId);
-  };
+  const isPdfSaved = (pdfId: string) =>
+    savedItems.some((i) => i.id === `pdf-${pdfId}` || i.pdfId === pdfId);
 
   const handleToggleSavePdf = (pdf: PDFResource) => {
     if (isPdfSaved(pdf.id)) {
@@ -393,9 +440,7 @@ export default function App() {
             transform: 'translate(-50%, -50%)',
           }}
         />
-        <div
-          className="absolute z-10 text-center px-4 animate-in fade-in duration-150 top-[68%] sm:top-[75%] left-1/2 sm:left-[49%] -translate-x-1/2 -translate-y-1/2 w-full max-w-sm sm:max-w-none"
-        >
+        <div className="absolute z-10 text-center px-4 animate-in fade-in duration-150 top-[68%] sm:top-[75%] left-1/2 sm:left-[49%] -translate-x-1/2 -translate-y-1/2 w-full max-w-sm sm:max-w-none">
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-[#F4F7FB]">
             Infostaan<span className="text-[#007DCC]">.</span>
           </h1>
@@ -413,17 +458,26 @@ export default function App() {
         <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-[#141E2E] border border-slate-700 dark:border-amber-400/40 text-sm text-white dark:text-[#F8FAFC] shadow-xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
           {toastState.kind === 'success' && (
             <div className="w-10 h-10 shrink-0 rounded-full bg-white/5 ring-1 ring-white/10 flex items-center justify-center">
-              <MascotArt variant="success" className="w-8 h-8" alt="InfoBuddy cheering after a successful action" />
+              <MascotArt
+                variant="success"
+                className="w-8 h-8"
+                alt="InfoBuddy cheering after a successful action"
+              />
             </div>
           )}
-          {toastState.kind === 'success' && <Check className="w-4 h-4 text-emerald-400 dark:text-[#51dcbc] hidden" />}
+          {toastState.kind === 'success' && (
+            <Check className="w-4 h-4 text-emerald-400 dark:text-[#51dcbc] hidden" />
+          )}
           <span>{toastState.message}</span>
         </div>
       )}
 
       <Navbar
         savedCount={savedItems.length}
-        onOpenSignIn={() => setIsSignInOpen(true)}
+        onOpenSignIn={() => {
+          if (isAuthenticated) navigate('/profile');
+          else openSignIn();
+        }}
         onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
         onOpenTimetableSidebar={() => {
           setSelectedTimetable('SSC');
@@ -433,180 +487,249 @@ export default function App() {
 
       <div className="flex-1 flex flex-col">
         <Routes>
-          <Route path="/" element={
-            <HomeScreen
-              onSearch={handleSearch}
-              onNavigate={(path) => navigate(path.startsWith('/') ? path : `/${path}`)}
-              onSelectCollege={handleSelectCollege}
-              onOpenCutoff={() => setIsCutoffOpen(true)}
-              onOpenClasses={() => setIsClassesOpen(true)}
-              onOpenCategoryFilter={handleOpenCategoryFilter}
-              onOpenSignIn={() => setIsSignInOpen(true)}
-              onOpenTimetable={(label) => {
-                setSelectedTimetable(label);
-                setTimetableView('sidebar');
-              }}
-            />
-          } />
+          <Route
+            path="/"
+            element={
+              <HomeScreen
+                onSearch={handleSearch}
+                onNavigate={(path) => navigate(path.startsWith('/') ? path : `/${path}`)}
+                onSelectCollege={handleSelectCollege}
+                onOpenCutoff={() => setIsCutoffOpen(true)}
+                onOpenClasses={() => setIsClassesOpen(true)}
+                onOpenCategoryFilter={handleOpenCategoryFilter}
+                onOpenSignIn={() => openSignIn()}
+                onOpenTimetable={(label) => {
+                  setSelectedTimetable(label);
+                  setTimetableView('sidebar');
+                }}
+              />
+            }
+          />
           <Route path="/class/:slug" element={<ClassDetailScreen />} />
-          <Route path="/search" element={
-            <SearchResultsScreen
-              defaultCategory="all"
-              onNavigate={(path) => navigate(path)}
-              onSelectCollege={handleSelectCollege}
-              savedItemIds={allSavedItemIds}
-              onOpenCutoff={() => setIsCutoffOpen(true)}
-              onSaveItem={handleToggleSaveItem}
-              onOpenSignIn={() => setIsSignInOpen(true)}
-            />
-          } />
-
-          <Route path="/colleges" element={
-            <CategoryResultsPage
-              category="colleges"
-              onSelectCollege={handleSelectCollege}
-              savedItemIds={allSavedItemIds}
-              onOpenCategoryFilter={handleOpenCategoryFilter}
-              onSaveItem={handleToggleSaveItem}
-            />
-          } />
-
-          <Route path="/courses" element={
-            <CategoryResultsPage
-              category="courses"
-              onSelectCollege={handleSelectCollege}
-              savedItemIds={allSavedItemIds}
-              onOpenCategoryFilter={handleOpenCategoryFilter}
-              onSaveItem={handleToggleSaveItem}
-            />
-          } />
-
-          <Route path="/careers" element={
-            <CategoryResultsPage
-              category="careers"
-              onSelectCollege={handleSelectCollege}
-              savedItemIds={allSavedItemIds}
-              onOpenCategoryFilter={handleOpenCategoryFilter}
-              onSaveItem={handleToggleSaveItem}
-            />
-          } />
-
-          <Route path="/classes" element={
-            <CategoryResultsPage
-              category="classes"
-              onSelectCollege={handleSelectCollege}
-              savedItemIds={allSavedItemIds}
-              onOpenClasses={() => setIsClassesOpen(true)}
-              onSaveItem={handleToggleSaveItem}
-            />
-          } />
-
-          <Route path="/cutoffs/law-3yr" element={
-            <LawCutoffsPage onSelectCollege={handleSelectCollege} />
-          } />
-
-          <Route path="/cutoffs" element={
-            isLaw3Query ? (
-              <Navigate to={`/cutoffs/law-3yr${location.search}`} replace />
-            ) : (
+          <Route
+            path="/search"
+            element={
               <SearchResultsScreen
-                defaultCategory="cutoffs"
+                defaultCategory="all"
                 onNavigate={(path) => navigate(path)}
                 onSelectCollege={handleSelectCollege}
                 savedItemIds={allSavedItemIds}
                 onOpenCutoff={() => setIsCutoffOpen(true)}
                 onSaveItem={handleToggleSaveItem}
-                onOpenSignIn={() => setIsSignInOpen(true)}
+                onOpenSignIn={() => openSignIn()}
               />
-            )
-          } />
-
-          <Route path="/college/:slug" element={
-            <CollegeDetailScreen
-              savedItems={savedItems}
-              onToggleSave={handleToggleSaveCollege}
-              onOpenCompare={handleOpenCompare}
-              onNavigate={(path) => navigate(path)}
-            />
-          } />
-
-          <Route path="/pdf-resources" element={
-            <PdfListingScreen
-              onNavigate={(path) => navigate(path)}
-              onSavePdf={handleToggleSavePdf}
-              isSaved={isPdfSaved}
-              onToast={showToast}
-            />
-          } />
-
-          <Route path="/pdf-resources/:slug" element={
-            <PdfDetailScreen
-              onNavigate={(path) => navigate(path)}
-              onSavePdf={handleToggleSavePdf}
-              isSaved={isPdfSaved}
-              onToast={showToast}
-            />
-          } />
-
-          <Route path="/cart" element={
-            <CartScreen
-              onNavigate={(path) => navigate(path)}
-              onToast={showToast}
-            />
-          } />
-
-          <Route path="/checkout" element={
-            <CheckoutScreen
-              onNavigate={(path) => navigate(path)}
-              onToast={showToast}
-            />
-          } />
-
-          <Route path="/my-purchases" element={
-            <MyPurchasesScreen
-              onNavigate={(path) => navigate(path)}
-            />
-          } />
-
-          <Route path="/saved" element={
-            <ShortlistScreen
-              savedItems={savedItems}
-              onRemoveItem={handleRemoveSavedItem}
-              onOpenCompare={handleOpenCompare}
-              onSelectCollege={handleSelectCollege}
-              onNavigate={(path) => navigate(path)}
-              onToast={showToast}
-            />
-          } />
-
-          <Route path="/help-me-decide" element={
-            <GuidanceScreen
-              onNavigate={(path) => navigate(path)}
-              onSelectCollege={handleSelectCollege}
-              savedCollegeIds={savedItems.map((i) => i.collegeId).filter(Boolean) as string[]}
-              onToggleSave={handleToggleSaveCollege}
-              onOpenCompare={handleOpenCompare}
-            />
-          } />
-
-          <Route path="/career-roadmap" element={
-            <CareerRoadmapScreen
-              onNavigate={(path) => navigate(path)}
-              onSelectCollege={handleSelectCollege}
-            />
-          } />
-
-          <Route path="/mentor/:id" element={
-            <MentorDetailScreen
-              onNavigate={(path) => navigate(path)}
-            />
-          } />
-
-          <Route path="/dashboard" element={
-            <ConnectScreen
-              onNavigate={(path) => navigate(path)}
-            />
-          } />
+            }
+          />
+          <Route
+            path="/colleges"
+            element={
+              <CategoryResultsPage
+                category="colleges"
+                onSelectCollege={handleSelectCollege}
+                savedItemIds={allSavedItemIds}
+                onOpenCategoryFilter={handleOpenCategoryFilter}
+                onSaveItem={handleToggleSaveItem}
+              />
+            }
+          />
+          <Route
+            path="/courses"
+            element={
+              <CategoryResultsPage
+                category="courses"
+                onSelectCollege={handleSelectCollege}
+                savedItemIds={allSavedItemIds}
+                onOpenCategoryFilter={handleOpenCategoryFilter}
+                onSaveItem={handleToggleSaveItem}
+              />
+            }
+          />
+          <Route
+            path="/careers"
+            element={
+              <CategoryResultsPage
+                category="careers"
+                onSelectCollege={handleSelectCollege}
+                savedItemIds={allSavedItemIds}
+                onOpenCategoryFilter={handleOpenCategoryFilter}
+                onSaveItem={handleToggleSaveItem}
+              />
+            }
+          />
+          <Route
+            path="/classes"
+            element={
+              <CategoryResultsPage
+                category="classes"
+                onSelectCollege={handleSelectCollege}
+                savedItemIds={allSavedItemIds}
+                onOpenClasses={() => setIsClassesOpen(true)}
+                onSaveItem={handleToggleSaveItem}
+              />
+            }
+          />
+          <Route
+            path="/cutoffs/law-3yr"
+            element={<LawCutoffsPage onSelectCollege={handleSelectCollege} />}
+          />
+          <Route
+            path="/cutoffs"
+            element={
+              isLaw3Query ? (
+                <Navigate to={`/cutoffs/law-3yr${location.search}`} replace />
+              ) : (
+                <SearchResultsScreen
+                  defaultCategory="cutoffs"
+                  onNavigate={(path) => navigate(path)}
+                  onSelectCollege={handleSelectCollege}
+                  savedItemIds={allSavedItemIds}
+                  onOpenCutoff={() => setIsCutoffOpen(true)}
+                  onSaveItem={handleToggleSaveItem}
+                  onOpenSignIn={() => openSignIn()}
+                />
+              )
+            }
+          />
+          <Route
+            path="/college/:slug"
+            element={
+              <CollegeDetailScreen
+                savedItems={savedItems}
+                onToggleSave={handleToggleSaveCollege}
+                onOpenCompare={handleOpenCompare}
+                onNavigate={(path) => navigate(path)}
+              />
+            }
+          />
+          <Route
+            path="/pdf-resources"
+            element={
+              <PdfListingScreen
+                onNavigate={(path) => {
+                  if (path.includes('/cart') || path.includes('/checkout')) {
+                    handleGuardedNavigate(
+                      path,
+                      'Sign in to add resources to your cart and continue.'
+                    );
+                    return;
+                  }
+                  navigate(path);
+                }}
+                onSavePdf={handleToggleSavePdf}
+                isSaved={isPdfSaved}
+                onToast={showToast}
+              />
+            }
+          />
+          <Route
+            path="/pdf-resources/:slug"
+            element={
+              <PdfDetailScreen
+                onNavigate={(path) => {
+                  if (path.includes('/cart') || path.includes('/checkout')) {
+                    handleGuardedNavigate(
+                      path,
+                      'Sign in to add resources to your cart and continue.'
+                    );
+                    return;
+                  }
+                  navigate(path);
+                }}
+                onSavePdf={handleToggleSavePdf}
+                isSaved={isPdfSaved}
+                onToast={showToast}
+              />
+            }
+          />
+          <Route
+            path="/cart"
+            element={
+              <CartScreen
+                onNavigate={(path) => {
+                  if (path.includes('/checkout')) {
+                    handleGuardedNavigate(path, 'Sign in to proceed to checkout.');
+                    return;
+                  }
+                  navigate(path);
+                }}
+                onToast={showToast}
+              />
+            }
+          />
+          <Route
+            path="/checkout"
+            element={
+              <ProtectedRoute reason="Sign in to complete your checkout.">
+                <CheckoutScreen onNavigate={(path) => navigate(path)} onToast={showToast} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-purchases"
+            element={
+              <ProtectedRoute reason="Sign in to view your purchases.">
+                <MyPurchasesScreen onNavigate={(path) => navigate(path)} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute reason="Sign in to view your student profile.">
+                <ProfileScreen savedCount={savedItems.length} onToast={showToast} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/saved"
+            element={
+              <ShortlistScreen
+                savedItems={savedItems}
+                onRemoveItem={handleRemoveSavedItem}
+                onOpenCompare={handleOpenCompare}
+                onSelectCollege={handleSelectCollege}
+                onNavigate={(path) => navigate(path)}
+                onToast={showToast}
+              />
+            }
+          />
+          <Route
+            path="/help-me-decide"
+            element={
+              <GuidanceScreen
+                onNavigate={(path) => navigate(path)}
+                onSelectCollege={handleSelectCollege}
+                savedCollegeIds={savedItems.map((i) => i.collegeId).filter(Boolean) as string[]}
+                onToggleSave={handleToggleSaveCollege}
+                onOpenCompare={handleOpenCompare}
+              />
+            }
+          />
+          <Route
+            path="/career-roadmap"
+            element={
+              <CareerRoadmapScreen
+                onNavigate={(path) => navigate(path)}
+                onSelectCollege={handleSelectCollege}
+              />
+            }
+          />
+          <Route
+            path="/mentor/:id"
+            element={
+              <ProtectedRoute reason="Sign in to connect with professionals and book 1:1 sessions.">
+                <MentorDetailScreen onNavigate={(path) => navigate(path)} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute reason="Sign in to connect with professionals and book 1:1 sessions.">
+                <ConnectScreen onNavigate={(path) => navigate(path)} />
+              </ProtectedRoute>
+            }
+          />
 
           <Route path="/pdfs" element={<Navigate to="/pdf-resources" replace />} />
           <Route path="/purchases" element={<Navigate to="/my-purchases" replace />} />
@@ -622,7 +745,10 @@ export default function App() {
         onClose={() => setIsMobileSidebarOpen(false)}
         savedCount={savedItems.length}
         onSearch={handleSearch}
-        onOpenSignIn={() => setIsSignInOpen(true)}
+        onOpenSignIn={() => {
+          if (isAuthenticated) navigate('/profile');
+          else openSignIn();
+        }}
         onSelectCollege={handleSelectCollege}
         onOpenCategoryFilter={handleOpenCategoryFilter}
         onOpenClasses={() => setIsClassesOpen(true)}
@@ -645,9 +771,9 @@ export default function App() {
 
       <SignInModal
         isOpen={isSignInOpen}
-        onClose={() => setIsSignInOpen(false)}
-        onSave={(name, loc, stream) => {
-          showToast(`Preferences updated for ${name} (${loc})`, 'success');
+        onClose={closeSignIn}
+        onSave={(name, loc) => {
+          showToast(`Signed in as ${name} (${loc})`, 'success');
         }}
       />
 
@@ -680,5 +806,13 @@ export default function App() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppShell />
+    </AuthProvider>
   );
 }
